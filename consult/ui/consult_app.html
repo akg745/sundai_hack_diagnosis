@@ -1,0 +1,503 @@
+<title>Consult Room</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a case-conference room people act in
+   IDEA a hospital consult chart: each specialist signs their entry, the human signs the decisions
+   PICTURE the live thread itself, headed by a rail of rounds and checkpoints and a board bench of specialists
+   COLOUR oxford blue band, white panels, magenta for the human, violet for researchers
+   TYPE Red Hat Display + Red Hat Text
+   LAYOUT laptop: bench strip, tabs, thread left, case sidebar right; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#070f26);--panel:light-dark(#fff,#0f1a3a);--ink:light-dark(#0b1533,#e8ecf8);--soft:light-dark(#4a5578,#a9b3d1);--line:light-dark(#dde2ef,#24315a);--band:#0b1f4b;--board:light-dark(#0b1f4b,#8fb0ff);--res:light-dark(#5b21b6,#c4a8ff);--hum:light-dark(#c2185b,#ff6fa5);--ok:light-dark(#0f7b4a,#5ee0a0);--amb:light-dark(#a15c00,#ffc061);--bad:light-dark(#b42318,#ff8a80);--grey:light-dark(#6b7390,#8c95b3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;margin:0;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+.gut{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--band);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 26px);padding-bottom:20px}
+.top h1{font-size:clamp(30px,4vw,44px)}
+.sub{color:#c9d4f2;margin:6px 0 14px}
+.bench{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.seat{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:9px 10px;cursor:pointer;font-size:14px;color:#e6ecff}
+.seat input{margin-top:4px;accent-color:#ff4d8d;width:18px;height:18px;flex:none}
+.seat small{display:block;color:#aebbe0;font-size:13px}
+.seat.has{border-color:#7ea2ff}
+.startrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.startrow input[type=text]{max-width:220px;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff}
+.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 12px "Red Hat Display",system-ui,sans-serif;color:#fff;flex:none}
+.av.b{background:#3a5bd9}.av.r{background:#7c3aed}.av.h{background:#e0115f}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-block:14px 0}
+.tab{flex:none;font:600 14px "Red Hat Text",system-ui,sans-serif;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;padding:8px 14px;cursor:pointer;min-height:40px}
+.tab[aria-selected=true]{background:var(--band);color:#fff;border-color:var(--band)}
+.tab .st{font-weight:400;color:var(--soft);margin-left:6px}.tab[aria-selected=true] .st{color:#c9d4f2}
+.tab.wait{border-color:var(--hum)}
+.rail{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:14px 0 4px}
+.step{border-top:4px solid var(--line);padding-top:6px;font-size:13px;color:var(--soft)}
+.step.done{border-color:var(--board);color:var(--ink)}.step.now{border-color:var(--hum);color:var(--hum);font-weight:600}
+.main{display:grid;gap:24px;padding-block:12px 48px}
+@media(min-width:960px){.main{grid-template-columns:minmax(0,1fr) 320px}.side{position:sticky;top:16px;align-self:start}}
+.thread{display:flex;flex-direction:column;gap:14px}
+.sys{text-align:center;color:var(--soft);font-size:14px;font-style:italic;margin:0}
+.seed{border:1px dashed var(--amb);color:var(--amb);border-radius:10px;padding:8px 12px;font-size:14px}
+.rd{display:flex;align-items:center;gap:10px;color:var(--soft);font:600 14px "Red Hat Display",system-ui,sans-serif;margin-top:6px}
+.rd::before,.rd::after{content:"";flex:1;border-top:1px solid var(--line)}
+.msg{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.msg.b .box{border-left:4px solid var(--board)}.msg.r .box{border-left:4px solid var(--res)}.msg.h .box{border-left:4px solid var(--hum)}
+.meta{font-size:13px;color:var(--soft);margin-bottom:6px}.meta b{color:var(--ink);font-weight:600}
+.q{font:500 18px/1.4 "Red Hat Display",system-ui,sans-serif;margin:4px 0 8px}
+details{margin-top:6px}summary{cursor:pointer;color:var(--soft);font-size:14px}
+ul,ol{margin:6px 0;padding-left:20px}li{margin:3px 0}
+.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:8px 0 4px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--soft)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.trial{border-top:1px solid var(--line);padding:9px 0}
+.trial>summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;color:var(--ink);font-size:15px}
+.trial>summary::-webkit-details-marker{display:none}
+.tid{font-size:13px;font-weight:600;color:var(--soft)}
+.chip{font-size:12px;font-weight:600;border-radius:99px;padding:2px 9px;white-space:nowrap;align-self:start;border:1px solid currentColor}
+.v-potential_match,.v-supports{color:var(--ok)}.v-potential_match_at_recurrence,.v-mixed{color:var(--amb)}.v-unlikely_match,.v-not_open,.v-neutral{color:var(--grey)}.v-unknown,.v-context{color:var(--res)}.v-against{color:var(--bad)}
+.chk{font-size:12px;font-weight:600;margin-left:6px}.chk.ok{color:var(--ok)}.chk.no{color:var(--bad)}
+.crit{font-size:14px;margin:6px 0 0;padding:0;list-style:none}.crit li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:6px}
+.quote{font-size:14px;color:var(--soft);border-left:3px solid var(--line);padding-left:10px;margin:8px 0}
+.unk{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.unk span{font-size:13px;background:color-mix(in srgb,var(--res) 10%,transparent);border-radius:6px;padding:2px 8px}
+.prop{background:color-mix(in srgb,var(--board) 8%,transparent);border-radius:8px;padding:10px 12px;margin-top:10px}
+.work{border:1px solid var(--res);border-radius:12px;padding:12px 14px;background:var(--panel)}
+.work .log{font-size:13px;color:var(--soft);max-height:140px;overflow:auto;margin-top:6px}
+.cp{background:var(--panel);border:2px solid var(--hum);border-radius:14px;padding:18px}
+.cp h2{font-size:24px;color:var(--hum)}
+.cp label.l{display:block;font-weight:600;margin:14px 0 6px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button,.btn{font:600 15px "Red Hat Text",system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--hum);border-color:var(--hum);color:#fff}
+.btn.go{background:var(--hum);border-color:var(--hum);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+textarea,input[type=text],select{width:100%;font:16px "Red Hat Text",system-ui,sans-serif;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.facts{display:grid;gap:6px}.facts label{display:flex;gap:8px;align-items:center}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.note{font-size:14px;color:var(--soft)}
+.warn{border:1px solid var(--amb);color:var(--amb);border-radius:10px;padding:10px 12px;font-size:14px}
+.side .box{margin-bottom:14px}.side h3{font-size:17px;margin-bottom:8px}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;font-size:14px;margin:0}.kv dt{color:var(--soft)}.kv dd{margin:0}
+.hs{color:var(--hum);font-weight:600}
+.empty{text-align:center;padding:48px 16px;color:var(--soft)}
+.empty h2{color:var(--ink);font-size:26px;margin-bottom:8px}
+.disc{font-size:13px;color:var(--soft)}
+@media(max-width:600px){.rail{grid-template-columns:repeat(3,minmax(0,1fr))}.q{font-size:17px}.pair{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<header class="top gut"><div class="wrap">
+  <h1>Consult room</h1>
+  <p class="sub" id="sub">Pick the specialists to test. Each one chooses which researcher to ask, and you decide at every checkpoint.</p>
+  <div class="bench" id="bench"></div>
+  <div class="startrow">
+    <input type="text" id="hname" placeholder="Your name in the transcript" aria-label="Your name">
+    <button class="btn go" id="start" type="button">Start consults</button>
+    <span class="note" id="cap" style="color:#c9d4f2"></span>
+  </div>
+</div></header>
+<main class="gut"><div class="wrap">
+  <div class="tabs" id="tabs" role="tablist" aria-label="Consults"></div>
+  <div class="main">
+    <section id="thread" class="thread" aria-live="polite"></section>
+    <aside class="side" id="side"></aside>
+  </div>
+</div></main>
+
+<script id="cfg" type="application/json">/*__APP_CONFIG__*/null</script>
+<script>
+{
+const CFG = JSON.parse(document.getElementById("cfg").textContent);
+const A = CFG.personas.agents, PROFILE = CFG.profile, MCP_SERVER = CFG.mcp_server;
+const BOARD = Object.keys(A).filter(k => A[k].side === "board"), RESEARCH = Object.keys(A).filter(k => A[k].side === "research");
+const clone = o => JSON.parse(JSON.stringify(o ?? null)); // db snapshots are read-only: always work on a copy
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const init = n => (n || "?").replace(/^Dr\.\s*/, "").split(/\s+/).map(w => w[0]).slice(0, 2).join("");
+const VL = {potential_match:"Potential match",potential_match_at_recurrence:"At recurrence",unlikely_match:"Unlikely match",not_open:"Not open",unknown:"Unknown",supports:"Supports",against:"Against",mixed:"Mixed",context:"Context",neutral:"Neutral"};
+const VC = {potential_match:"var(--ok)",supports:"var(--ok)",potential_match_at_recurrence:"var(--amb)",mixed:"var(--amb)",unlikely_match:"var(--grey)",neutral:"var(--grey)",not_open:"color-mix(in srgb,var(--grey) 45%,transparent)",unknown:"var(--res)",context:"var(--res)",against:"var(--bad)"};
+const FACTS = [["clinical_status.concurrent_tmz","yes","Temozolomide was given during proton therapy"],["clinical_status.adjuvant_tmz_started","yes","Adjuvant (monthly) temozolomide has started"],["clinical_status.dexamethasone_mg_per_day","0","Not on steroids (dexamethasone 0 mg/day)"]];
+const STEPS = {drafting:"Drafting question",pre_request:"Your decision",researching:"Researching",reviewing:"Reviewing",post_review:"Your decision",closing:"Writing note",final:"Your sign-off",closed:"Closed"};
+const RUNNING = ["drafting","researching","reviewing","closing"];
+
+let db = null, sample = null, mcp = null, dl = null, uid = null;
+let consults = {}, events = {}, active = null, unsubEv = null;
+const busy = {}; // consult id -> {label, logs:[], ctl}
+const lastError = {}; // consult id -> last step error (kept across storage refreshes)
+const local = {consults: {}, events: {}}; // used only when db is unavailable
+
+try { document.getElementById("hname").value = localStorage.getItem("cr_hname") || ""; } catch (e) {}
+
+// ---------------- storage
+async function saveMeta(c) {
+  consults[c.id] = c;
+  if (db) await db.collection("consults").doc(c.id).set(c); else local.consults[c.id] = c;
+}
+async function addEvent(c, ev) {
+  const known = events[c.id] || [];
+  c.seq = Math.max(c.seq || 0, ...known.map(e => e.seq || 0)) + 1;
+  const ts = new Date().toISOString();
+  ev = {...ev, seq: c.seq, ts, round: ev.round ?? c.round};
+  (events[c.id] = known).push(ev);
+  // unique id: never overwrites another entry, even from a stale copy
+  if (db) await db.collection("consults/" + c.id + "/events").doc(ts.replace(/[^0-9]/g, "") + "-" + Math.random().toString(36).slice(2, 7)).set(ev);
+  await saveMeta(c);
+}
+function watchEvents(id) {
+  if (unsubEv) { unsubEv(); unsubEv = null; }
+  if (!db || !id) return render();
+  unsubEv = db.collection("consults/" + id + "/events").onSnapshot(s => {
+    events[id] = s.docs.map(d => clone(d.data())).sort((a, b) => String(a.ts).localeCompare(String(b.ts)) || (a.seq - b.seq)); render();
+  }, () => render());
+}
+
+
+// ---------------- state is derived from the append-only event log (events save reliably; the meta doc is only a hint)
+function derive(c) {
+  const ev = events[c.id];
+  if (!ev || !ev.length) return c;
+  let st = "drafting", round = 1, req = null, rv = null, maxr = c.max_rounds || 2;
+  const facts = [];
+  for (const e of ev) {
+    round = Math.max(round, e.round || 1);
+    if (e.kind === "request") { req = JSON.parse(JSON.stringify(e.content || {})); st = e.approved_by_human ? "researching" : "pre_request"; }
+    else if (e.kind === "seeded_decision") st = "researching";
+    else if (e.kind === "response") st = "reviewing";
+    else if (e.kind === "review") { rv = e.content; st = "post_review"; }
+    else if (e.kind === "consult_note") st = "final";
+    else if (e.kind === "decision") {
+      (e.facts || []).forEach(x => { const [p, ...v] = String(x).split("="); facts.push({path: p, value: v.join("="), round: e.round}); });
+      if (e.max_rounds) maxr = e.max_rounds;
+      if (e.checkpoint === "pre_request") {
+        if (req) { if (e.question) { req.question_original = req.question; req.question = e.question; } if (e.agent) { req.to_agent_original = req.to_agent; req.to_agent = e.agent; } req.human_guidance = e.guidance || null; }
+        st = e.decision === "stop" ? "closing" : "researching";
+      } else if (e.checkpoint === "post_review") st = e.decision === "stop" ? "closing" : "researching";
+      else if (e.checkpoint === "final") st = e.decision === "approve" ? "closed" : "closing";
+    }
+  }
+  Object.assign(c, {status: st, round, pending_request: req, pending_review: rv, facts, max_rounds: maxr});
+  return c;
+}
+
+// ---------------- verification (port of tools/rt.py quote_match)
+const toks = s => (String(s || "").toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—−]/g, "-").match(/[a-z0-9]+(?:\.[0-9]+)?/g) || []);
+function quoteMatch(q, src, n = 4) {
+  const a = toks(q), b = toks(src); if (!a.length || !b.length) return 0;
+  if ((" " + b.join(" ") + " ").includes(" " + a.join(" ") + " ")) return 1;
+  if (a.length < n) return 0;
+  const g = new Set(); for (let i = 0; i + n <= b.length; i++) g.add(b.slice(i, i + n).join(" "));
+  let hit = 0, tot = 0; for (let i = 0; i + n <= a.length; i++) { tot++; if (g.has(a.slice(i, i + n).join(" "))) hit++; }
+  return hit / tot;
+}
+const normUrl = u => String(u || "").toLowerCase().replace(/^https?:\/\/(www\.)?/, "").replace(/[#?].*$/, "").replace(/\/$/, "");
+
+// ---------------- research tools (through the viewer's search connector)
+function makeTools(run) {
+  const keep = (url, title, text) => { run.corpus.push(text); run.urls.add(normUrl(url)); };
+  const shape = p => {
+    const rs = Array.isArray(p?.results) ? p.results : Array.isArray(p) ? p : [];
+    return rs.slice(0, 8).map(r => { const t = (Array.isArray(r.excerpts) ? r.excerpts.join("\n") : (r.excerpt || r.text || r.content || "")).slice(0, 2400); keep(r.url, r.title, (r.title || "") + "\n" + t); return {url: r.url, title: r.title, date: r.publish_date, excerpts: t}; });
+  };
+  return [
+    {name: "web_search", description: "Search the web (registries, journals, guideline pages). Returns up to 8 results with url, title and excerpts. Quote only from excerpts you receive.",
+     inputSchema: {type: "object", properties: {objective: {type: "string"}, queries: {type: "array", items: {type: "string"}, description: "2-4 keyword queries, 3-6 words each"}}, required: ["objective", "queries"]},
+     async execute(i, ctx) {
+       const qs = (Array.isArray(i.queries) ? i.queries : [String(i.queries || "")]).map(String).slice(0, 4);
+       run.log("Searching: " + qs.join(" · "));
+       const r = await mcp.callTool(MCP_SERVER, "web_search", {objective: String(i.objective || qs[0]), search_queries: qs}, {signal: ctx.signal});
+       return shape(r.payload);
+     }},
+    {name: "web_fetch", description: "Read specific pages (up to 3 URLs from search results) for exact eligibility text or quotes. Returns excerpts focused on the objective.",
+     inputSchema: {type: "object", properties: {urls: {type: "array", items: {type: "string"}}, objective: {type: "string"}}, required: ["urls", "objective"]},
+     async execute(i, ctx) {
+       const urls = (Array.isArray(i.urls) ? i.urls : [i.urls]).map(String).filter(u => /^https:\/\//.test(u)).slice(0, 3);
+       if (!urls.length) throw new Error("Give https URLs from search results");
+       run.log("Reading: " + urls.map(u => u.replace(/^https:\/\//, "").slice(0, 50)).join(" · "));
+       const r = await mcp.callTool(MCP_SERVER, "web_fetch", {urls, objective: String(i.objective || "")}, {signal: ctx.signal});
+       return shape(r.payload).map(x => ({...x, excerpts: x.excerpts}));
+     }}
+  ];
+}
+
+// ---------------- prompts
+const profileText = c => JSON.stringify(PROFILE).slice(0, 9000) + (c.facts?.length ? "\n\nFACTS SUPPLIED BY THE HUMAN REVIEWER (treat as information from the family/care team; cite as human-supplied; flag conflicts with reports, never resolve them):\n" + c.facts.map(f => `- ${f.path} = ${f.value}`).join("\n") : "");
+function history(c) {
+  const out = [];
+  for (const e of events[c.id] || []) {
+    const ct = e.content || {};
+    if (e.kind === "request") out.push(`ROUND ${e.round} QUESTION from ${A[e.speaker]?.name} to ${A[ct.to_agent]?.name || ct.to_agent}: ${ct.question}`);
+    else if (e.kind === "response") out.push(`ROUND ${e.round} FINDINGS by ${A[e.speaker]?.name}: ${e.summary || ""}\n` + (e.cards || []).map(x => `- [${x.id}] ${x.claim} (${x.verdict}${x.check ? (x.check.quote ? ", quote verified" : ", QUOTE NOT VERIFIED") : ""})${(x.criteria || []).filter(k => k.s === "unknown").length ? " unknowns: " + x.criteria.filter(k => k.s === "unknown").map(k => k.c).join("; ") : ""}`).join("\n") + (e.unknown_items?.length ? "\nOpen unknowns: " + e.unknown_items.join("; ") : ""));
+    else if (e.kind === "review") out.push(`ROUND ${e.round} REVIEW by ${A[e.speaker]?.name}: learnt: ${(ct.what_i_learnt || []).join(" | ")}\nconcerns: ${(ct.concerns_with_the_evidence || []).join(" | ")}`);
+    else if (e.kind === "decision") out.push(`HUMAN DECISION (${e.checkpoint}, round ${e.round}) by ${c.human?.name}: ${e.decision}${e.agent ? "; researcher: " + e.agent : ""}${e.question ? "; question set to: " + e.question : ""}${e.guidance ? "; guidance: " + e.guidance : ""}${e.facts?.length ? "; facts: " + e.facts.join(", ") : ""}`);
+  }
+  return out.join("\n\n").slice(-40000);
+}
+const boardIntro = (c) => { const p = A[c.board]; return `You are ${p.name}, a simulated ${p.role.toLowerCase()} on a virtual tumour board (an AI agent, not a real clinician). Focus: ${p.focus} Style: ${p.style}\nYou never search yourself: you ask a research agent, judge what comes back, and decide what to ask next. You make no treatment decisions; your output is questions and observations for the patient's real care team. Be sceptical of population mismatch (recurrent vs newly diagnosed, IDH-mutant included, EGFR-amplified only), small or early studies, closed trials and eligibility traps. If the human edited or redirected your question, answer the human's version and don't argue it back.\n\nResearch agents you can consult (pick one per round):\n` + p.consults.map(k => `- ${k}: ${A[k].name}, ${A[k].role}. ${A[k].about}`).join("\n"); };
+
+async function boardOpen(c) {
+  return sample.json(`${boardIntro(c)}\n\nPATIENT PROFILE (de-identified):\n${profileText(c)}\n\nWrite your ONE most decision-relevant round-1 question for a research agent. Reply with only JSON: {"question": "...", "why_it_matters": "what decision it informs", "to_agent": "<one key from the list>", "why_this_agent": "one sentence", "what_i_need_back": "...", "constraints": ["..."]}`, {cache: false});
+}
+async function boardReview(c) {
+  return sample.json(`${boardIntro(c)}\n\nPATIENT PROFILE:\n${profileText(c)}\n\nCONSULT SO FAR:\n${history(c)}\n\nReview the latest findings. Cards marked QUOTE NOT VERIFIED could not be matched to what the search tools returned: treat them as unconfirmed. Round ${c.round} of at most ${c.max_rounds}. Reply with only JSON: {"what_i_learnt": ["concise, cite card ids"], "concerns_with_the_evidence": ["..."], "for_the_human": ["the one or two decisions or facts you most need from the human reviewer"], "decision": "follow_up" or "close", "follow_up_request": {"question": "...", "why_it_matters": "...", "to_agent": "<key>", "why_this_agent": "..."} or null, "reason": "..."}`, {cache: false});
+}
+async function boardClose(c) {
+  return sample.json(`${boardIntro(c)}\n\nPATIENT PROFILE:\n${profileText(c)}\n\nCONSULT SO FAR:\n${history(c)}\n\nWrite the consult note for the board. Reply with only JSON: {"consult_summary": "3-5 sentences", "key_findings": [{"finding": "...", "card_ids": ["..."], "confidence": "high|moderate|low"}], "questions_for_the_care_team": ["neutral, specific"], "data_gaps": ["..."], "how_the_iteration_changed_the_picture": "what later rounds and the human's input added or corrected"}`, {cache: false});
+}
+async function research(c, req, run) {
+  const r = A[req.to_agent], trial = r.output === "trial";
+  const fmt = `{"summary": "2-3 sentences, signed ${r.name}", "cards": [{"id": "short id e.g. NCT number or source-based", "claim": "one sentence, no stronger than the source", "verdict": ${trial ? '"potential_match|potential_match_at_recurrence|unlikely_match|unknown|not_open"' : '"supports|against|mixed|context"'}, "quote": "one sentence copied verbatim from a tool result", "source": {"id": "NCT/PMID/DOI or site name", "url": "https://... from a tool result", "title": "..."}${trial ? ', "criteria": [{"c": "criterion", "s": "met|not_met|unknown", "e": "profile fact, human-supplied fact, or the missing fact"}]' : ""}}], "unknowns": ["facts that would change the answer"], "changes_from_previous_rounds": ["which earlier findings this corrects, if any"]}`;
+  const prompt = `You are ${r.name}, ${r.role} (a simulated AI research agent). ${r.brief}\n\nRules: every card must come from a page returned by your tools in THIS call; copy the quote verbatim from a tool result; never invent NCT numbers, PMIDs or URLs; at most 4 tool calls in total, then answer; at most 8 cards; no treatment recommendations; never say the patient is eligible. In later rounds don't repeat earlier cards: give only new or corrected ones.\n\nPATIENT PROFILE:\n${profileText(c)}\n\nCONSULT SO FAR:\n${history(c)}\n\nQUESTION FROM ${A[c.board].name} (round ${c.round}): ${req.question}\nWhat they need back: ${req.what_i_need_back || "evidence cards"}\nConstraints: ${(req.constraints || []).join("; ") || "none"}${req.human_guidance ? "\nHUMAN REVIEWER GUIDANCE (follow it): " + req.human_guidance : ""}\n\nToday is ${new Date().toDateString()}. When done, reply with only JSON: ${fmt}`;
+  const opts = {signal: run.ctl.signal};
+  if (mcp) opts.tools = makeTools(run);
+  const out = await sample.json(prompt, opts);
+  const cards = (Array.isArray(out.cards) ? out.cards : []).slice(0, 10).map(x => {
+    const q = mcp ? quoteMatch(x.quote, run.corpus.join("\n")) : 0;
+    return {id: String(x.id || ""), claim: String(x.claim || ""), verdict: String(x.verdict || "unknown"), quote: String(x.quote || ""),
+      source: {id: String(x.source?.id || ""), url: String(x.source?.url || ""), title: String(x.source?.title || "")},
+      criteria: (Array.isArray(x.criteria) ? x.criteria : []).map(k => ({c: String(k.c || ""), s: String(k.s || "unknown"), e: String(k.e || "")})),
+      check: mcp ? {quote: q >= 0.9, match: Math.round(q * 100) / 100, source_seen: run.urls.has(normUrl(x.source?.url))} : {quote: false, match: 0, source_seen: false, no_tools: true}};
+  });
+  return {summary: String(out.summary || ""), cards, unknowns: (out.unknowns || []).map(String), changes: (out.changes_from_previous_rounds || []).map(String)};
+}
+
+// ---------------- the engine
+function setBusy(c, label) { busy[c.id] = {label, logs: [], ctl: new AbortController()}; render(); return busy[c.id]; }
+function fail(c, e, back) {
+  lastError[c.id] = e;
+  if (e?.code && /invalid_argument|permission|unavailable|resource_exhausted|quota/.test(e.code)) e = {message: "Couldn't save to the page's storage (" + e.code + ")."};
+  const msg = {not_granted: "You declined Claude access for this page, so agents can't run here.", rate_limited: "Usage limit reached; try again later.", invalid_json: "The agent's reply wasn't valid JSON; press Resume to try again.", cancelled: "Stopped."}[e?.code] || ("Step failed: " + (e?.message || e?.code || e));
+  c.error = msg; c.status = back; delete busy[c.id]; saveMeta(c).catch(() => {}).then(render);
+}
+async function step(c) {
+  c = consults[c.id] || c; derive(c);
+  if (busy[c.id] || !sample) return;
+  c.error = null;
+  try {
+    if (c.status === "drafting") {
+      setBusy(c, `${A[c.board].name} is drafting a question`);
+      const req = await boardOpen(c);
+      if (!c.board || !A[c.board].consults.includes(req.to_agent)) req.to_agent = A[c.board].consults[0];
+      req.round = c.round;
+      c.pending_request = req; c.status = "pre_request"; delete busy[c.id];
+      await addEvent(c, {speaker: c.board, kind: "request", content: req});
+    } else if (c.status === "researching") {
+      const req = c.pending_request, r = A[req.to_agent];
+      const run = setBusy(c, `${r.name} is researching`); run.corpus = []; run.urls = new Set(); run.log = m => { run.logs.push(m); render(); };
+      const res = await research(c, req, run);
+      delete busy[c.id]; c.status = "reviewing";
+      await addEvent(c, {speaker: req.to_agent, kind: "response", summary: res.summary, cards: res.cards, unknown_items: res.unknowns, changes: res.changes, tools: !!mcp});
+      return step(c);
+    } else if (c.status === "reviewing") {
+      setBusy(c, `${A[c.board].name} is reviewing`);
+      const rv = await boardReview(c);
+      delete busy[c.id]; c.status = "post_review"; c.pending_review = rv;
+      await addEvent(c, {speaker: c.board, kind: "review", content: rv});
+    } else if (c.status === "closing") {
+      setBusy(c, `${A[c.board].name} is writing the consult note`);
+      const note = await boardClose(c);
+      delete busy[c.id]; c.status = "final";
+      await addEvent(c, {speaker: c.board, kind: "consult_note", content: note});
+    }
+  } catch (e) { fail(c, e, c.status); }
+  render();
+}
+
+async function decide(c, f) {
+  c = consults[c.id] || c; derive(c);
+  busy[c.id] = {label: "Saving your decision", logs: [], ctl: new AbortController()};
+  try { await decideInner(c, f); } finally { if (busy[c.id]?.label === "Saving your decision") delete busy[c.id]; }
+  if (RUNNING.includes(c.status)) step(c); else render();
+}
+async function decideInner(c, f) {
+  const facts = [...f.querySelectorAll(".facts input[type=checkbox]:checked")].map(i => i.dataset.p + "=" + i.dataset.v);
+  const fp = f.querySelector("#fp")?.value.trim(), fv = f.querySelector("#fv")?.value.trim();
+  if (fp && fv) facts.push(fp + "=" + fv);
+  facts.forEach(x => { const [p, ...v] = x.split("="); c.facts = c.facts || []; c.facts.push({path: p, value: v.join("="), round: c.round, at: new Date().toISOString()}); });
+  const choice = f.querySelector("#seg button[aria-pressed=true]")?.dataset.v;
+  const q = f.querySelector("#q")?.value.trim() || "", agent = f.querySelector("#ag")?.value, guidance = f.querySelector("#g")?.value.trim() || null;
+  const cp = c.status, ev = {speaker: "human", kind: "decision", checkpoint: cp, facts, guidance};
+  if (cp === "pre_request") {
+    const req = c.pending_request; const edited = q && q !== req.question;
+    ev.decision = choice === "stop" ? "stop" : edited ? "edit" : "approve";
+    if (edited) { req.question_original = req.question; req.question = q; ev.question = q; }
+    if (agent && agent !== req.to_agent) { ev.agent = agent; req.to_agent_original = req.to_agent; req.to_agent = agent; }
+    req.human_guidance = guidance;
+    c.status = ev.decision === "stop" ? "closing" : "researching";
+  } else if (cp === "post_review") {
+    const rv = c.pending_review || {}; const fu = rv.follow_up_request;
+    let d = choice; if (d === "extend") { c.max_rounds++; ev.max_rounds = c.max_rounds; d = "approve"; }
+    if ((d === "approve" || d === "edit") && c.round >= c.max_rounds) d = "stop";
+    if (d === "approve" && !fu && !q) d = "stop";
+    ev.decision = d;
+    if (d === "approve" || d === "edit") {
+      const base = fu || {question: q, to_agent: c.research};
+      const req = {...base, round: c.round + 1};
+      if (q && q !== base.question) { req.question_original = base.question; req.question = q; ev.question = q; ev.decision = "edit"; }
+      if (agent) { if (agent !== req.to_agent) ev.agent = agent; req.to_agent = agent; }
+      if (!A[req.to_agent]) req.to_agent = A[c.board].consults[0];
+      req.human_guidance = guidance; c.round++; c.pending_request = req; c.status = "researching";
+      ev.round = c.round - 1;
+      await addEvent(c, ev);
+      await addEvent(c, {speaker: c.board, kind: "request", content: req, round: c.round, approved_by_human: true});
+      return;
+    }
+    c.status = "closing";
+  } else if (cp === "final") {
+    ev.decision = choice === "edit" ? "request changes" : "approve";
+    c.status = choice === "edit" ? "closing" : "closed";
+    if (choice === "edit" && guidance) c.note_guidance = guidance;
+  }
+  await addEvent(c, ev);
+}
+
+async function startConsults() {
+  const picks = [...document.querySelectorAll("#bench input:checked")].map(i => i.value);
+  const name = document.getElementById("hname").value.trim() || CFG.personas.human.default_name;
+  try { localStorage.setItem("cr_hname", name); } catch (e) {}
+  if (!picks.length) { document.getElementById("cap").textContent = "Tick at least one specialist."; return; }
+  for (const b of picks) {
+    const id = b.replace("board-", "") + "-" + Date.now().toString(36);
+    const c = {id, board: b, research: A[b].consults[0], human: {name, role: CFG.personas.human.default_role, uid}, status: "drafting", round: 1, max_rounds: 2, facts: [], seq: 0, created_at: new Date().toISOString()};
+    events[id] = [];
+    await addEvent(c, {speaker: "system", kind: "open", text: `Consult opened with ${A[b].name} (${A[b].role}). Human reviewer: ${name}.`});
+    active = id;
+  }
+  document.querySelectorAll("#bench input").forEach(i => i.checked = false);
+  watchEvents(active);
+  for (const b of picks) { const c = Object.values(consults).find(x => x.board === b && x.status === "drafting"); if (c) await step(c); }
+}
+
+// ---------------- render
+function cardsHtml(e) {
+  const cs = e.cards || [], n = {}; cs.forEach(c => n[c.verdict] = (n[c.verdict] || 0) + 1);
+  const order = Object.keys(VL).filter(k => n[k]);
+  const bar = order.map(k => `<span style="flex:${n[k]};background:${VC[k]}"></span>`).join("");
+  const leg = order.map(k => `<span><span class="dot" style="background:${VC[k]}"></span>${n[k]} ${esc(VL[k])}</span>`).join("");
+  const ver = cs.filter(x => x.check?.quote).length;
+  const rows = cs.map(c => {
+    const ck = c.check ? (c.check.no_tools ? `<span class="chk no">no search tools: unverified</span>` : c.check.quote ? `<span class="chk ok">✓ quote matched</span>` : `<span class="chk no">⚠ quote not found in sources</span>`) : "";
+    const href = /^https:\/\//.test(c.source?.url || "") ? c.source.url : /^NCT\d{8}$/.test(c.source?.id || "") ? "https://clinicaltrials.gov/study/" + c.source.id : "";
+    return `<details class="trial"><summary><span><span class="tid">${esc(c.id)}</span>${ck}<br>${esc(c.claim)}</span><span class="chip v-${esc(c.verdict)}">${esc(VL[c.verdict] || c.verdict)}</span></summary>
+      ${(c.criteria || []).length ? `<ul class="crit">${c.criteria.map(x => `<li><span>${x.s === "met" ? "✓" : x.s === "not_met" ? "✗" : "?"}</span><span>${esc(x.c)}${x.e ? ` <span class="tid">${esc(x.e)}</span>` : ""}</span></li>`).join("")}</ul>` : ""}
+      ${c.quote ? `<p class="quote">“${esc(c.quote)}”</p>` : ""}
+      <div class="tid">Source: ${href ? `<a href="${esc(href)}">${esc(c.source.id || c.source.title || href)}</a>` : esc(c.source?.id || "")}${c.site ? " · nearest site: " + esc([c.site.city, c.site.country].filter(Boolean).join(", ")) : ""}</div></details>`;
+  }).join("");
+  const unk = (e.unknown_items || []).map(u => `<span>${esc(u)}</span>`).join("");
+  return `${e.summary ? `<p>${esc(e.summary)}</p>` : ""}<div class="bar" role="img" aria-label="Verdicts">${bar}</div><div class="legend">${leg}${cs.some(x => x.check) ? `<span>· ${ver}/${cs.length} quotes matched to sources</span>` : ""}</div>${rows}
+    ${(e.changes || []).length ? `<details><summary>What changed from earlier rounds</summary><ul>${e.changes.map(x => `<li>${esc(x)}</li>`).join("")}</ul></details>` : ""}
+    ${unk ? `<details><summary>${e.unknown_items.length} open unknowns</summary><div class="unk">${unk}</div></details>` : ""}`;
+}
+function item(c, e) {
+  if (e.speaker === "system") return e.kind === "seeded_decision" ? `<div class="seed">${esc(e.text)}</div>` : `<p class="sys">${esc(e.text)}</p>`;
+  const human = e.speaker === "human", p = human ? {name: c.human?.name || "Human"} : A[e.speaker] || {name: e.speaker};
+  const cl = human ? "h" : A[e.speaker]?.side === "board" ? "b" : "r", ct = e.content || {};
+  let what = e.kind, body = "";
+  if (e.kind === "request") { const to = A[ct.to_agent] || {}; what = `asks <b>${esc(to.name || ct.to_agent)}</b> (${esc(to.role || "")})`;
+    body = `<p class="q">${esc(ct.question)}</p>${ct.why_this_agent ? `<p class="note">Why ${esc(to.name)}: ${esc(ct.why_this_agent)}</p>` : ""}${ct.to_agent_original ? `<p class="hs">${esc(c.human?.name)} switched the researcher from ${esc(A[ct.to_agent_original]?.name)}.</p>` : ""}${ct.human_guidance ? `<p class="hs">Guidance: ${esc(ct.human_guidance)}</p>` : ""}${ct.why_it_matters ? `<details><summary>Why it matters</summary><p>${esc(ct.why_it_matters)}</p></details>` : ""}`; }
+  else if (e.kind === "response") { what = `found ${(e.cards || []).length} items${e.tools === false ? " (no search tools)" : ""}`; body = cardsHtml(e); }
+  else if (e.kind === "review") { what = "reviews the findings";
+    body = `<b>Learnt</b><ul>${(ct.what_i_learnt || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+      <details><summary>Concerns with the evidence (${(ct.concerns_with_the_evidence || []).length})</summary><ul>${(ct.concerns_with_the_evidence || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul></details>
+      ${(ct.for_the_human || []).length ? `<p class="hs">Needs from you: ${ct.for_the_human.map(esc).join("; ")}</p>` : ""}
+      <div class="prop"><b>Proposes:</b> ${ct.follow_up_request ? `round ${c.round + (c.status === "post_review" ? 1 : 0)} → ${esc(A[ct.follow_up_request.to_agent]?.name || ct.follow_up_request.to_agent)}: “${esc(ct.follow_up_request.question)}”` : esc(ct.decision || "close")}</div>`; }
+  else if (e.kind === "decision") { what = `decided at the ${esc(String(e.checkpoint).replace("_", " "))} checkpoint`;
+    body = `<p class="q">${esc(e.decision)}</p>${e.agent ? `<p>Researcher: ${esc(A[e.agent]?.name || e.agent)}</p>` : ""}${e.question ? `<p><b>Question:</b> ${esc(e.question)}</p>` : ""}${e.guidance || e.text ? `<p>${esc(e.guidance || e.text)}</p>` : ""}${(e.facts || []).map(x => `<p class="hs">Added fact: ${esc(x)}</p>`).join("")}`; }
+  else if (e.kind === "consult_note") { what = "writes the consult note";
+    body = `<p>${esc(ct.consult_summary)}</p><b>Questions for the care team</b><ol>${(ct.questions_for_the_care_team || []).map(x => `<li>${esc(x)}</li>`).join("")}</ol>${ct.how_the_iteration_changed_the_picture ? `<p class="note">${esc(ct.how_the_iteration_changed_the_picture)}</p>` : ""}`; }
+  return `<div class="msg ${cl}"><span class="av ${cl}">${esc(init(p.name))}</span><div class="box"><div class="meta"><b>${esc(p.name)}</b> ${what} · ${esc(String(e.ts || "").slice(11, 16))}</div>${body}</div></div>`;
+}
+function checkpoint(c) {
+  const hn = esc(c.human?.name || "you"), cp = c.status, b = A[c.board];
+  let opts, qv = "", ag = null, intro = "";
+  if (cp === "pre_request") { const r = c.pending_request || {}; opts = [["approve","Send it"],["stop","Stop"]]; qv = r.question; ag = r.to_agent; intro = `${b.name} wants to ask ${A[r.to_agent]?.name}. Edit the question or switch the researcher before it goes out.`; }
+  else if (cp === "post_review") { const fu = c.pending_review?.follow_up_request; opts = [["approve","Run round " + (c.round + 1)],["stop","Stop and write the note"]].concat(c.round >= c.max_rounds ? [["extend","Allow one more round"]] : []); qv = fu?.question || ""; ag = fu?.to_agent || c.research; intro = fu ? `${b.name} proposes round ${c.round + 1}. Approve, edit the question, switch researcher, or stop.` : `${b.name} proposes closing. You can still ask a question of your own.`; }
+  else { opts = [["approve","Approve the note"],["edit","Ask for changes"]]; intro = "Sign off the consult note, or ask for changes in the guidance box."; }
+  const agents = ag ? `<label class="l" for="ag">Researcher</label><select id="ag">${b.consults.map(k => `<option value="${k}" ${k === ag ? "selected" : ""}>${esc(A[k].name)}, ${esc(A[k].role)}</option>`).join("")}${RESEARCH.filter(k => !b.consults.includes(k)).map(k => `<option value="${k}" ${k === ag ? "selected" : ""}>Other: ${esc(A[k].name)}, ${esc(A[k].role)}</option>`).join("")}</select>` : "";
+  return `<form class="cp" id="cp"><h2>Your turn, ${hn}</h2><p class="note">${esc(intro)}</p>
+    <div class="seg" id="seg">${opts.map(([v, l], i) => `<button type="button" data-v="${v}" aria-pressed="${i === 0}">${esc(l)}</button>`).join("")}</div>
+    ${cp !== "final" ? `<label class="l" for="q">Question</label><textarea id="q" rows="4">${esc(qv)}</textarea>${agents}
+    <label class="l">Facts you know (saved as human-supplied; never overwrite a report)</label>
+    <div class="facts">${FACTS.map(([p, v, l], i) => `<label><input type="checkbox" data-p="${p}" data-v="${v}"> ${esc(l)}</label>`).join("")}
+      <div class="pair"><input type="text" id="fp" placeholder="Other field, e.g. clinical_status.kps" aria-label="Fact field"><input type="text" id="fv" placeholder="Value, e.g. 80" aria-label="Fact value"></div></div>` : ""}
+    <label class="l" for="g">Guidance for the agents</label><textarea id="g" rows="2" placeholder="e.g. Only trials reachable from India or Singapore"></textarea>
+    <p><button class="btn go" type="submit" ${sample ? "" : "disabled"}>Send decision</button></p>
+    ${sample ? "" : `<p class="warn">This view can't run Claude, so agents can't continue here. Open the page on claude.ai and allow Claude access.</p>`}</form>`;
+}
+function rail(c) {
+  const ev = events[c.id] || [], has = k => ev.some(e => e.kind === k);
+  const s = [["Question", has("request")], ["Your OK", ev.some(e => e.checkpoint === "pre_request") || ev.some(e => e.kind === "seeded_decision")], ["Findings", has("response")], ["Review", has("review")], ["Your call", ev.some(e => e.checkpoint === "post_review")], ["Consult note", has("consult_note")]];
+  const nowI = s.findIndex(x => !x[1]);
+  return `<div class="rail">${s.map(([l, d], i) => `<div class="step ${d ? "done" : i === nowI ? "now" : ""}">${esc(l)}</div>`).join("")}</div>`;
+}
+function md(c) {
+  const L = [`# Consult transcript: ${A[c.board].name} (${A[c.board].role})`, "", "> " + CFG.personas.disclaimer, ""];
+  for (const e of events[c.id] || []) {
+    const ct = e.content || {}, who = e.speaker === "human" ? c.human?.name : e.speaker === "system" ? "System" : A[e.speaker]?.name;
+    L.push(`## Round ${e.round} · ${who} · ${e.kind} · ${String(e.ts).slice(0, 16).replace("T", " ")}`);
+    if (e.kind === "request") L.push(`**To:** ${A[ct.to_agent]?.name}\n\n> ${ct.question}`, ct.why_this_agent ? `\nWhy this researcher: ${ct.why_this_agent}` : "");
+    else if (e.kind === "response") { L.push(e.summary || ""); (e.cards || []).forEach(x => L.push(`- **${x.id}** (${x.verdict}${x.check ? x.check.quote ? ", quote matched" : ", quote NOT matched" : ""}): ${x.claim}  \n  “${x.quote}” ${x.source?.url || x.source?.id || ""}`)); if (e.unknown_items?.length) L.push("", "Unknowns: " + e.unknown_items.join("; ")); }
+    else if (e.kind === "review") L.push("**Learnt:**", ...(ct.what_i_learnt || []).map(x => "- " + x), "**Concerns:**", ...(ct.concerns_with_the_evidence || []).map(x => "- " + x), `**Proposes:** ${ct.follow_up_request ? ct.follow_up_request.question : ct.decision}`);
+    else if (e.kind === "decision") L.push(`**Decision:** ${e.decision}`, e.agent ? `Researcher: ${A[e.agent]?.name}` : "", e.question ? `Question: ${e.question}` : "", e.guidance ? `Guidance: ${e.guidance}` : "", ...(e.facts || []).map(x => "- Fact: " + x));
+    else if (e.kind === "consult_note") L.push(ct.consult_summary || "", "", "**Questions for the care team:**", ...(ct.questions_for_the_care_team || []).map((x, i) => `${i + 1}. ${x}`));
+    else L.push(e.text || "");
+    L.push("");
+  }
+  return L.filter(x => x !== null).join("\n");
+}
+function render() {
+  document.getElementById("bench").innerHTML = BOARD.map(k => { const has = Object.values(consults).some(c => c.board === k); return `<label class="seat ${has ? "has" : ""}"><input type="checkbox" value="${k}"><span class="av b">${esc(init(A[k].name))}</span><span>${esc(A[k].name)}<small>${esc(A[k].role)} · asks ${A[k].consults.slice(0, 2).map(r => esc(A[r].name)).join(", ")}${A[k].consults.length > 2 ? "…" : ""}</small></span></label>`; }).join("");
+  const list = Object.values(consults).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+  if (!active && list.length) { active = (list.find(c => ["pre_request", "post_review", "final"].includes(c.status)) || list[0]).id; watchEvents(active); return; }
+  document.getElementById("tabs").innerHTML = list.map(c => `<button class="tab ${["pre_request","post_review","final"].includes(c.status) ? "wait" : ""}" role="tab" aria-selected="${c.id === active}" data-id="${esc(c.id)}">${esc(A[c.board]?.name)}<span class="st">${esc(busy[c.id] ? "working…" : STEPS[derive(c).status] || c.status)}</span></button>`).join("");
+  const c = consults[active] ? derive(consults[active]) : null, th = document.getElementById("thread"), side = document.getElementById("side");
+  if (!c) { th.innerHTML = `<div class="empty"><h2>No consults yet</h2><p>Tick one or more specialists above and press Start. Each drafts a question, picks a researcher, and waits for your OK before anything is searched.</p></div>`; side.innerHTML = sideHtml(null); return; }
+  let h = rail(c), cur = 0;
+  for (const e of events[c.id] || []) { if (e.speaker !== "system" && e.round !== cur) { cur = e.round; h += `<div class="rd">Round ${cur}</div>`; } h += item(c, e); }
+  const bz = busy[c.id];
+  if (bz) h += `<div class="work"><b>${esc(bz.label)}…</b> <button class="btn" type="button" id="stop">Stop</button><div class="log">${bz.logs.map(x => `<div>${esc(x)}</div>`).join("") || "Thinking…"}</div></div>`;
+  else if (RUNNING.includes(c.status)) h += `<div class="work">${c.error || lastError[c.id] ? `<p class="warn">${esc(c.error || (lastError[c.id].message || lastError[c.id].code))}</p>` : `<p class="note">This step was interrupted (page closed or reloaded).</p>`}<button class="btn go" type="button" id="resume" ${sample ? "" : "disabled"}>Resume: ${esc(STEPS[c.status])}</button></div>`;
+  else if (["pre_request", "post_review", "final"].includes(c.status)) h += (c.error ? `<p class="warn">${esc(c.error)}</p>` : "") + checkpoint(c);
+  else if (c.status === "closed") h += `<p class="sys">Consult closed and signed off by ${esc(c.human?.name)}.</p>`;
+  h += `<p><button class="btn" type="button" id="dl">Download transcript (.md)</button> <span class="note" id="dlnote"></span></p><p class="disc">${esc(CFG.personas.disclaimer)}</p>`;
+  th.innerHTML = h; side.innerHTML = sideHtml(c);
+  const f = document.getElementById("cp");
+  if (f) { f.querySelectorAll("#seg button").forEach(btn => btn.onclick = () => f.querySelectorAll("#seg button").forEach(x => x.setAttribute("aria-pressed", x === btn)));
+    f.onsubmit = ev => { ev.preventDefault(); f.querySelector(".go").disabled = true; decide(c, f).catch(e => fail(c, e, c.status)); }; }
+  document.getElementById("stop")?.addEventListener("click", () => busy[c.id]?.ctl.abort());
+  document.getElementById("resume")?.addEventListener("click", () => step(c));
+  document.getElementById("dl").onclick = async () => { const n = document.getElementById("dlnote");
+    try { if (!dl) throw {code: "unavailable"}; await dl.save({filename: `consult-${c.id}.md`, data: md(c)}); n.textContent = "Saved."; }
+    catch (e) { n.textContent = e.code === "declined" ? "Cancelled." : "Downloads aren't available in this view."; } };
+}
+function sideHtml(c) {
+  const facts = c?.facts || [];
+  return `<div class="box"><h3>Case</h3><p style="margin:0 0 8px">${esc((PROFILE.diagnosis?.reported || []).slice(-1)[0]?.value)}</p>${(PROFILE.diagnosis?.derived_flags || []).map(f => `<p class="note" style="margin:0 0 6px">${esc(f)}</p>`).join("")}
+    <dl class="kv">${Object.entries(PROFILE.markers || {}).filter(([k, v]) => v?.value).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v.value)}</dd>`).join("")}</dl></div>
+    <div class="box"><h3>Facts from ${esc(c?.human?.name || "the human reviewer")}</h3>${facts.length ? `<dl class="kv">${facts.map(f => `<dt>${esc(String(f.path).split(".").pop())}</dt><dd class="hs">${esc(f.value)}</dd>`).join("")}</dl>` : `<p class="note" style="margin:0">None yet. Add them at a checkpoint.</p>`}</div>
+    <div class="box"><h3>Still unknown</h3><ul>${(PROFILE.unknowns || []).map(u => `<li>${esc(u)}</li>`).join("")}</ul></div>`;
+}
+document.getElementById("tabs").addEventListener("click", e => { const t = e.target.closest(".tab"); if (t) { active = t.dataset.id; watchEvents(active); } });
+document.getElementById("start").addEventListener("click", () => startConsults().catch(e => { document.getElementById("cap").textContent = "Couldn't start: " + (e.message || e.code || e); }));
+render();
+
+// ---------------- capabilities light up
+(async () => {
+  const use = n => (window.claude?.use ? window.claude.use(n).catch(() => null) : Promise.resolve(null));
+  [db, sample, mcp, dl] = await Promise.all([use("db"), use("sample"), use("mcp"), use("downloads")]);
+  const u = await use("user"); try { uid = u ? await u.id() : null; } catch (e) {}
+  if (sample) { try { const lim = await sample.limits(); if (!lim?.tools) mcp = null; } catch (e) {} }
+  if (mcp) { try { const lt = await mcp.listTools(MCP_SERVER); const sv = (lt.servers || []).find(x => x.server === MCP_SERVER); if (!sv || (sv.tools || []).length === 0 && sv.authStatus !== "unknown") mcp = null; } catch (e) { mcp = null; } }
+  const notes = [];
+  if (!sample) notes.push("Agents can't run in this view (no Claude access).");
+  if (sample && !mcp) notes.push("Search connector unavailable: researchers will answer without live search and nothing will verify.");
+  if (!db) notes.push("Not saved: this view has no shared storage.");
+  document.getElementById("cap").textContent = notes.join(" ");
+  if (db) {
+    const timer = setTimeout(() => { document.getElementById("cap").textContent += " Loading consults is slow…"; }, 10000);
+    db.collection("consults").onSnapshot(s => { clearTimeout(timer); const next = {}; s.docs.forEach(d => { next[d.id] = busy[d.id] && consults[d.id] ? consults[d.id] : clone(d.data()); }); Object.keys(consults).forEach(k => { if (busy[k] && !next[k]) next[k] = consults[k]; }); consults = next; if (active && !consults[active]) active = null; if (active && !unsubEv) watchEvents(active); else render(); }, () => { clearTimeout(timer); render(); });
+  }
+  render();
+})();
+}
+</script>

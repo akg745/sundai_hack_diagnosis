@@ -1,0 +1,217 @@
+<title>Consult Room</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a case-conference thread people act on
+   IDEA a hospital consult chart: each speaker signs their entry, the human signs the decisions
+   PICTURE the live thread itself, headed by a progress rail of rounds and checkpoints
+   COLOUR oxford blue band, white panels, magenta for the human, violet for the researcher
+   TYPE Red Hat Display + Red Hat Text
+   LAYOUT laptop: thread left, case sidebar right; phone: rail, thread, checkpoint, case facts */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#070f26);--panel:light-dark(#fff,#0f1a3a);--ink:light-dark(#0b1533,#e8ecf8);--soft:light-dark(#4a5578,#a9b3d1);--line:light-dark(#dde2ef,#24315a);--band:#0b1f4b;--board:light-dark(#0b1f4b,#8fb0ff);--res:light-dark(#5b21b6,#c4a8ff);--hum:light-dark(#c2185b,#ff6fa5);--ok:light-dark(#0f7b4a,#5ee0a0);--amb:light-dark(#a15c00,#ffc061);--grey:light-dark(#6b7390,#8c95b3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;margin:0;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+.gut{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.top{background:var(--band);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 28px);padding-bottom:22px}
+.wrap{max-width:1240px;margin:0 auto}
+.top h1{font-size:clamp(30px,4vw,44px)}
+.sub{color:#c9d4f2;margin:6px 0 16px}
+.people{display:flex;flex-wrap:wrap;gap:8px 18px;margin-bottom:18px}
+.who{display:flex;align-items:center;gap:8px;font-size:14px}
+.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 12px "Red Hat Display",system-ui,sans-serif;color:#fff;flex:none}
+.av.b{background:#3a5bd9}.av.r{background:#7c3aed}.av.h{background:#e0115f}
+.who small{display:block;color:#aebbe0;font-size:13px}
+.rail{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.step{border-top:4px solid rgba(255,255,255,.22);padding-top:6px;font-size:13px;color:#aebbe0}
+.step.done{border-color:#7ea2ff;color:#dfe7ff}.step.now{border-color:#ff4d8d;color:#fff;font-weight:600}
+.main{display:grid;gap:24px;padding-block:24px 48px}
+@media(min-width:960px){.main{grid-template-columns:minmax(0,1fr) 320px}.side{position:sticky;top:16px;align-self:start}}
+.thread{display:flex;flex-direction:column;gap:14px}
+.sys{text-align:center;color:var(--soft);font-size:14px;font-style:italic}
+.seed{border:1px dashed var(--amb);color:var(--amb);border-radius:10px;padding:8px 12px;font-size:14px}
+.rd{display:flex;align-items:center;gap:10px;color:var(--soft);font:600 14px "Red Hat Display",system-ui,sans-serif;margin-top:8px}
+.rd::before,.rd::after{content:"";flex:1;border-top:1px solid var(--line)}
+.msg{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.msg.b .box{border-left:4px solid var(--board)}.msg.r .box{border-left:4px solid var(--res)}.msg.h .box{border-left:4px solid var(--hum)}
+.meta{font-size:13px;color:var(--soft);margin-bottom:6px}
+.meta b{color:var(--ink);font-weight:600}
+.q{font:500 18px/1.4 "Red Hat Display",system-ui,sans-serif;margin:4px 0 8px}
+details{margin-top:6px}summary{cursor:pointer;color:var(--soft);font-size:14px}
+ul{margin:6px 0;padding-left:20px}li{margin:3px 0}
+.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:8px 0 4px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--soft)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.trial{border-top:1px solid var(--line);padding:9px 0}
+.trial>summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;color:var(--ink);font-size:15px}
+.trial>summary::-webkit-details-marker{display:none}
+.tid{font:600 13px "Red Hat Text",system-ui,sans-serif;color:var(--soft)}
+.chip{font-size:12px;font-weight:600;border-radius:99px;padding:2px 9px;white-space:nowrap;align-self:start;border:1px solid currentColor}
+.v-potential_match{color:var(--ok)}.v-potential_match_at_recurrence{color:var(--amb)}.v-unlikely_match,.v-not_open{color:var(--grey)}.v-unknown{color:var(--res)}
+.crit{font-size:14px;margin:6px 0 0;padding:0;list-style:none}.crit li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:6px}
+.quote{font-size:14px;color:var(--soft);border-left:3px solid var(--line);padding-left:10px;margin:8px 0}
+.unk{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.unk span{font-size:13px;background:color-mix(in srgb,var(--res) 10%,transparent);border-radius:6px;padding:2px 8px}
+.prop{background:color-mix(in srgb,var(--board) 8%,transparent);border-radius:8px;padding:10px 12px;margin-top:10px}
+.cp{background:var(--panel);border:2px solid var(--hum);border-radius:14px;padding:18px}
+.cp h2{font-size:24px;color:var(--hum)}
+.cp label{display:block;font-weight:600;margin:14px 0 6px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button,.btn{font:600 15px "Red Hat Text",system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--hum);border-color:var(--hum);color:#fff}
+textarea,input[type=text]{width:100%;font:16px "Red Hat Text",system-ui,sans-serif;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.facts{display:grid;gap:6px}.facts label{font-weight:400;margin:0;display:flex;gap:8px;align-items:center}
+.btn.go{background:var(--hum);border-color:var(--hum);color:#fff;margin-top:16px}
+.note{font-size:14px;color:var(--soft);margin-top:10px}
+pre{overflow-x:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.side .box{margin-bottom:14px}.side h3{font-size:17px;margin-bottom:8px}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;font-size:14px}.kv dt{color:var(--soft)}.kv dd{margin:0}
+.hs{color:var(--hum);font-weight:600}
+.disc{font-size:13px;color:var(--soft)}
+.sent{border:1px solid var(--hum);border-radius:10px;padding:10px 12px;font-size:14px}
+@media(max-width:600px){.rail{grid-template-columns:repeat(3,minmax(0,1fr))}.q{font-size:17px}}
+</style>
+
+<header class="top gut"><div class="wrap">
+  <h1>Consult room</h1>
+  <p class="sub" id="sub"></p>
+  <div class="people" id="people"></div>
+  <div class="rail" id="rail" aria-label="Consult progress"></div>
+</div></header>
+<main class="gut"><div class="wrap main">
+  <section class="thread" id="thread" aria-label="Consult thread"></section>
+  <aside class="side" id="side" aria-label="Case facts"></aside>
+</div></main>
+
+<script id="data" type="application/json">/*__CONSULT_DATA__*/null</script>
+<script>
+{
+const D = JSON.parse(document.getElementById("data").textContent);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const P = D.people, B = D.board, R = D.research;
+const init = n => (n || "?").replace(/^Dr\.\s*/, "").split(/\s+/).map(w => w[0]).slice(0, 2).join("");
+const cls = k => k === "human" ? "h" : k === B ? "b" : "r";
+const VL = {potential_match:"Potential match", potential_match_at_recurrence:"At recurrence", unlikely_match:"Unlikely match", not_open:"Not open", unknown:"Unknown"};
+const VC = {potential_match:"var(--ok)", potential_match_at_recurrence:"var(--amb)", unlikely_match:"var(--grey)", not_open:"color-mix(in srgb,var(--grey) 45%,transparent)", unknown:"var(--res)"};
+const time = ts => (ts || "").slice(11, 16);
+const link = (u, t) => /^https:\/\//.test(u || "") ? `<a href="${esc(u)}">${esc(t)}</a>` : esc(t);
+
+document.getElementById("sub").textContent = `${D.consult_id} · ${D.profile.diagnosis.slice(-1)[0] || ""} · round ${D.round} of ${D.max_rounds}`;
+document.getElementById("people").innerHTML = [B, R, "human"].map(k => `<div class="who"><span class="av ${cls(k)}">${esc(init(P[k].name))}</span><span>${esc(P[k].name)}<small>${esc(P[k].role)}${k === "human" ? " · human" : " · simulated"}</small></span></div>`).join("");
+
+// progress rail
+const kinds = D.events.map(e => e.round + ":" + e.kind);
+const steps = [["1:request","Round 1 question"],["1:response","Round 1 findings"],["1:review","Round 1 review"],["cp","Your decision"],["2:response","Round 2 findings"],["note","Consult note"]];
+const pend = D.pending;
+document.getElementById("rail").innerHTML = steps.map(([k, l]) => {
+  const done = k === "cp" ? D.round > 1 || D.events.some(e => e.speaker === "human" && e.checkpoint === "post_review")
+             : k === "note" ? kinds.some(x => x.endsWith(":consult_note")) : kinds.includes(k);
+  const now = !done && ((k === "cp" && pend) || (k === "note" && D.status === "closing"));
+  return `<div class="step ${done ? "done" : now ? "now" : ""}">${esc(l)}</div>`;
+}).join("");
+
+function cards(e) {
+  const cs = e.cards || [], n = {};
+  cs.forEach(c => n[c.verdict] = (n[c.verdict] || 0) + 1);
+  const order = Object.keys(VL).filter(k => n[k]);
+  const bar = order.map(k => `<span style="flex:${n[k]};background:${VC[k]}"></span>`).join("");
+  const leg = order.map(k => `<span><span class="dot" style="background:${VC[k]}"></span>${n[k]} ${esc(VL[k])}</span>`).join("");
+  const rows = cs.map(c => `<details class="trial"><summary><span><span class="tid">${esc(c.id)}</span><br>${esc(c.claim)}</span><span class="chip v-${esc(c.verdict)}">${esc(VL[c.verdict] || c.verdict)}</span></summary>
+    ${c.criteria.length ? `<ul class="crit">${c.criteria.map(x => `<li><span>${x.s === "met" ? "✓" : x.s === "not_met" ? "✗" : "?"}</span><span>${esc(x.c)}${x.e ? ` <span class="tid">${esc(x.e)}</span>` : ""}</span></li>`).join("")}</ul>` : ""}
+    ${c.quote ? `<p class="quote">“${esc(c.quote)}”</p>` : ""}
+    <div class="tid">Source: ${link(c.source.url || (/^NCT\d{8}$/.test(c.source.id || "") ? "https://clinicaltrials.gov/study/" + c.source.id : ""), c.source.id)}${c.site ? " · nearest site: " + esc([c.site.city, c.site.country].filter(Boolean).join(", ")) : ""}</div></details>`).join("");
+  const unk = (e.unknown_items || []).map(u => `<span>${esc(u)}</span>`).join("");
+  return `<div class="bar" role="img" aria-label="Verdicts">${bar}</div><div class="legend">${leg}</div>${rows}${unk ? `<details><summary>${e.unknown_items.length} open unknowns that would change verdicts</summary><div class="unk">${unk}</div></details>` : ""}`;
+}
+
+function item(e) {
+  if (e.speaker === "system") return e.kind === "seeded_decision" ? `<div class="seed">${esc(e.text)}</div>` : `<p class="sys">${esc(e.text)}</p>`;
+  const k = e.speaker, p = P[k] || {name: k, role: ""}, c = e.content || {};
+  let body = "", what = e.kind;
+  if (e.kind === "request") { what = `asks ${esc((P[R] || {}).name)}`; body = `<p class="q">${esc(c.question)}</p>${c.human_guidance ? `<p class="hs">Your guidance: ${esc(c.human_guidance)}</p>` : ""}${c.why_it_matters ? `<details><summary>Why it matters</summary><p>${esc(c.why_it_matters)}</p></details>` : ""}`; }
+  else if (e.kind === "response") { what = `found ${(e.cards || []).length} trials`; body = cards(e); }
+  else if (e.kind === "review") { what = "reviews the findings";
+    body = `<b>What he learnt</b><ul>${(c.what_i_learnt || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+      <details><summary>Concerns with the evidence (${(c.concerns_with_the_evidence || []).length})</summary><ul>${(c.concerns_with_the_evidence || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul></details>
+      ${c.follow_up_request ? `<div class="prop"><b>Proposes round ${esc(c.follow_up_request.round)}:</b> ${esc(c.follow_up_request.question)}</div>` : `<div class="prop"><b>Proposes:</b> ${esc(c.decision)}</div>`}`; }
+  else if (e.kind === "decision") { what = `decided at the ${esc(e.checkpoint).replace("_", " ")} checkpoint`;
+    body = `<p class="q">${esc(e.decision)}${e.applied && e.applied !== e.decision ? ` (applied: ${esc(e.applied)})` : ""}</p>${e.text ? `<p>${esc(e.text)}</p>` : ""}${e.question ? `<p><b>New question:</b> ${esc(e.question)}</p>` : ""}${(e.facts || []).map(f => `<p class="hs">Added fact: ${esc(f)}</p>`).join("")}`; }
+  else if (e.kind === "consult_note") { what = "writes the consult note";
+    body = `<p>${esc(c.consult_summary)}</p><b>Questions for the care team</b><ol>${(c.questions_for_the_care_team || []).map(x => `<li>${esc(x)}</li>`).join("")}</ol>`; }
+  else body = `<p>${esc(e.text)}</p>`;
+  return `<div class="msg ${cls(k)}"><span class="av ${cls(k)}">${esc(init(p.name))}</span><div class="box"><div class="meta"><b>${esc(p.name)}</b> ${what} · ${esc(time(e.ts))}</div>${body}</div></div>`;
+}
+
+let html = "", cur = 0;
+D.events.forEach(e => { if (e.speaker !== "system" && e.round !== cur) { cur = e.round; html += `<div class="rd">Round ${cur}</div>`; } html += item(e); });
+
+// checkpoint
+const FACTS = [["clinical_status.concurrent_tmz","yes","Temozolomide was given during proton therapy"],["clinical_status.adjuvant_tmz_started","yes","Adjuvant (monthly) temozolomide has started"],["clinical_status.dexamethasone_mg_per_day","0","Not on steroids (dexamethasone 0 mg/day)"]];
+if (pend) {
+  const hn = esc(P.human.name);
+  const post = pend.checkpoint === "post_review";
+  const opts = post ? [["approve","Approve follow-up"],["edit","Edit or redirect"],["stop","Stop and write the note"]].concat(D.round >= D.max_rounds ? [["extend","Allow one more round"]] : [])
+                    : pend.checkpoint === "pre_request" ? [["approve","Approve question"],["edit","Edit question"],["stop","Stop"]] : [["approve","Approve note"],["edit","Request changes"]];
+  html += `<form class="cp" id="cp"><h2>Your turn, ${hn}</h2>
+    <p class="note">${post ? `${esc(P[B].name)} wants to run round ${D.round + 1}. You decide whether it goes ahead and what it asks.` : "Review before anything is sent."}</p>
+    ${(pend.for_the_human || []).length ? `<p><b>He most needs from you:</b> ${pend.for_the_human.map(esc).join("; ")}</p>` : ""}
+    <label>Decision</label><div class="seg" id="seg">${opts.map(([v, l], i) => `<button type="button" data-v="${v}" aria-pressed="${i === 0}">${esc(l)}</button>`).join("")}</div>
+    ${pend.proposed_question ? `<label for="q">Question for round ${D.round + (post ? 1 : 0)} <span class="note">(edit it if you choose Edit or redirect)</span></label><textarea id="q" rows="5">${esc(pend.proposed_question)}</textarea>` : ""}
+    <label>Facts you know (saved as human-supplied; never overwrite a report)</label>
+    <div class="facts">${FACTS.map(([p, v, l], i) => `<label><input type="checkbox" id="f${i}" data-p="${p}" data-v="${v}"> ${esc(l)}</label>`).join("")}
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px"><input type="text" id="fp" placeholder="Other field, e.g. clinical_status.kps"><input type="text" id="fv" placeholder="Value, e.g. 80"></div></div>
+    <label for="g">Guidance for the agents</label><textarea id="g" rows="3" placeholder="e.g. Prioritise options we could reach within 6 months; travel to Singapore is OK"></textarea>
+    <button class="btn go" type="submit">Send decision</button>
+    <div id="out" class="note" aria-live="polite"></div></form>`;
+}
+document.getElementById("thread").innerHTML = html + `<p class="disc">${esc(D.disclaimer)}</p>`;
+
+// side panel
+const pr = D.profile;
+document.getElementById("side").innerHTML = `
+  <div class="box"><h3>Case</h3><p style="margin:0 0 8px">${esc(pr.diagnosis.slice(-1)[0])}</p>${pr.flags.map(f => `<p class="note" style="margin:0 0 6px">${esc(f)}</p>`).join("")}
+    <dl class="kv">${pr.markers.map(m => `<dt>${esc(m.k)}</dt><dd class="${m.st === "human_supplied" ? "hs" : ""}">${esc(m.v)}</dd>`).join("")}</dl></div>
+  <div class="box"><h3>Facts from ${esc(P.human.name)}</h3>${D.human_facts.length ? `<dl class="kv">${D.human_facts.map(f => `<dt>${esc(f.path.split(".").pop())}</dt><dd class="hs">${esc(f.value)}</dd>`).join("")}</dl>` : `<p class="note" style="margin:0">None yet. Add them at the checkpoint.</p>`}
+    ${D.conflicts.length ? `<p class="hs">⚠ ${D.conflicts.length} conflict(s) with reports, flagged for the care team.</p>` : ""}</div>
+  <div class="box"><h3>Still unknown</h3><ul>${pr.unknowns.map(u => `<li>${esc(u)}</li>`).join("")}</ul></div>`;
+
+// checkpoint behaviour
+const form = document.getElementById("cp");
+if (form) {
+  let choice = form.querySelector("#seg button").dataset.v;
+  form.querySelectorAll("#seg button").forEach(b => b.onclick = () => { choice = b.dataset.v; form.querySelectorAll("#seg button").forEach(x => x.setAttribute("aria-pressed", x === b)); });
+  const out = document.getElementById("out");
+  let db = null, uid = null;
+  (async () => { try { db = await window.claude?.use?.("db"); const u = await window.claude?.use?.("user"); uid = u ? await u.id() : null; } catch (e) { db = null; } })();
+  form.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const facts = [...form.querySelectorAll(".facts input[type=checkbox]:checked")].map(i => i.dataset.p + "=" + i.dataset.v);
+    const fp = form.querySelector("#fp").value.trim(), fv = form.querySelector("#fv").value.trim();
+    if (fp && fv) facts.push(fp + "=" + fv);
+    const q = form.querySelector("#q")?.value.trim() || "";
+    const changedQ = q && q !== (pend.proposed_question || "").trim();
+    const decision = choice === "approve" && changedQ ? "edit" : choice;
+    const rec = {consult_id: D.consult_id, checkpoint: pend.checkpoint, round: pend.round, decision,
+                 question: decision === "edit" ? q : null, facts, guidance: form.querySelector("#g").value.trim() || null,
+                 submitted_at: new Date().toISOString(), by: uid, applied: false};
+    const cmd = ["python consult/consult.py human " + D.run_dir, "--checkpoint " + pend.checkpoint, "--decision " + decision]
+      .concat(rec.question ? ['--question "' + rec.question.replace(/"/g, '\\"') + '"'] : [])
+      .concat(rec.guidance ? ['--text "' + rec.guidance.replace(/"/g, '\\"') + '"'] : [])
+      .concat(facts.map(f => '--fact "' + f + '"')).join(" \\\n  ");
+    form.querySelector(".go").disabled = true;
+    if (db) {
+      try {
+        await db.collection("decisions").doc(D.consult_id + "-r" + pend.round + "-" + pend.checkpoint + "-" + Date.now()).set(rec);
+        out.innerHTML = `<div class="sent"><b>Decision saved.</b> Tell Claude in the chat “decision sent” and the agents will pick it up${decision === "approve" || decision === "edit" ? ` and run round ${D.round + 1}` : ""}.</div>`;
+        return;
+      } catch (e) { out.textContent = "Couldn't save to the shared store (" + (e.code || e.message || e) + "). Use the command below instead."; }
+    }
+    out.insertAdjacentHTML("beforeend", `<p>Run this in the project folder (or paste it to Claude):</p><pre>${esc(cmd)}</pre><button type="button" class="btn" id="cp-copy">Copy command</button>`);
+    document.getElementById("cp-copy").onclick = async () => { try { await navigator.clipboard.writeText(cmd); document.getElementById("cp-copy").textContent = "Copied"; } catch (e) { document.getElementById("cp-copy").textContent = "Select and copy the text above"; } };
+    form.querySelector(".go").disabled = false;
+  });
+}
+}
+</script>

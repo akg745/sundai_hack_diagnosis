@@ -69,6 +69,30 @@ plan (lead) → gather in parallel (guidelines, variant-kb, trials, cohort, lite
 
 The **synthesizer** and **claim-judge** agents have only Read/Write tools, so "no external calls" is enforced by permissions. CTRI pages are fetched one at a time with 3–5 s spacing (`rt.py ctri`), and CAPTCHA pages return `source_error: manual_step`.
 
+## Human-in-the-loop consults (`/board-consult`)
+
+One board member and one research agent work over several rounds, and **a person decides at every checkpoint**: before a question is sent, after each review, and on the final note. State lives in `runs/<id>/consult/` and is managed by `consult/consult.py`:
+
+- `context.json`: shared state both agents read every round (prior rounds, human decisions, human-supplied facts)
+- `profile_effective.json`: the profile plus facts the human supplied, marked `human_supplied` and never overwriting a reported value; conflicts are flagged
+- `transcript.jsonl` → `transcript.md`: who said what, when, including every human decision
+- `consult_room.html` (`consult.py ui <run>`): a readable consult room with the thread, trial cards and a checkpoint form. Published as a claude.ai artifact, the form saves decisions to the page's database for Claude to apply; opened locally, it shows the exact `consult.py human ...` command
+
+Personas (fictional names, all simulated) are in `consult/personas.json`: 8 board members and 8 research agents. Each board member lists the researchers it may consult and picks one per round; the human can override.
+
+| Board member | Role | Usually asks |
+|---|---|---|
+| Dr. Daniel Okafor | Neuro-oncologist | trial-matcher, io-biomarker-scorer, variant-kb-agent |
+| Dr. Hana Sato | Neurosurgeon | literature-searcher, guidelines-agent, cohort-data-agent |
+| Dr. Marcus Bell | Radiation oncologist | literature-searcher, guidelines-agent, trial-matcher |
+| Dr. Inês Duarte | Neuropathologist | guidelines-agent, variant-kb-agent, cohort-data-agent |
+| Dr. Yusuf Karim | Neuroradiologist | guidelines-agent, literature-searcher |
+| Dr. Elena Marsh | Molecular tumour board lead | variant-kb-agent, io-biomarker-scorer, cohort-data-agent |
+| Dr. Priya Nair | Clinical pharmacist | feasibility-agent, literature-searcher |
+| Dr. Grace Mwangi | Supportive and palliative care | literature-searcher, guidelines-agent, feasibility-agent |
+
+**In-page consults (no chat round-trips):** `python consult/consult.py app --profile <profile> --out consult_room_app.html` builds an interactive page. Published as a claude.ai artifact (capabilities `sample`, `db`, `mcp` with the Parallel Search connector, `downloads`), the page itself runs every board and research step with Claude, does live searches through the viewer's search connector, checks each card's quote against what the tools returned, stores consults in its database, and stops at every checkpoint for the human. Transcripts download as Markdown.
+
 ## Scoring (deterministic)
 
 - `python3 scoring/score.py all runs/<id>`: merges cards (the appraised copy wins), sets the evidence level (A phase 3 RCT / meta-analysis, B randomized phase 2, C single-arm or retrospective, D case or preclinical, G guideline, K knowledge base, R registry record; post-hoc and subgroup findings drop one level), computes patient match, and attaches feasibility.
