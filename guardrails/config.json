@@ -1,0 +1,73 @@
+{
+  "_about": "Thresholds and vocabularies for guardrails/check.py. Change values here, not in code.",
+  "planner": {
+    "max_queries": 25,
+    "max_words_per_query": 12,
+    "treatment_classes": ["standard_chemotherapy", "targeted_therapy", "immunotherapy", "device", "radiotherapy", "clinical_trials"],
+    "require_setting_coverage": true
+  },
+  "literature": {
+    "default_since_years": 10,
+    "default_languages": ["eng"],
+    "landmark_exempt_from_date_filter": true,
+    "conference_preprint_level": "D"
+  },
+  "appraiser": {
+    "pico_missing_level_cap": "C",
+    "applicability_checks": ["recurrent_only", "idh_mutant_included", "egfr_amplified_only", "post_hoc", "preclinical"]
+  },
+  "variant_kb": {
+    "tumour_type_terms": ["glioblastoma", "gbm", "glioma", "high-grade glioma", "astrocytoma"],
+    "marker_genes": {
+      "IDH": ["IDH1", "IDH2"],
+      "TERTp": ["TERT"],
+      "MGMTp": ["MGMT"],
+      "EGFR_amp": ["EGFR"],
+      "EGFRvIII": ["EGFR"],
+      "BRAF_V600E": ["BRAF"],
+      "BRAF_other": ["BRAF"],
+      "ATRX": ["ATRX"],
+      "p53": ["TP53"],
+      "MMR_MSI": ["MLH1", "MSH2", "MSH6", "PMS2"],
+      "PTEN": ["PTEN"],
+      "CDKN2A_B": ["CDKN2A", "CDKN2B"],
+      "NF1": ["NF1"],
+      "FGFR": ["FGFR1", "FGFR2", "FGFR3"],
+      "NTRK": ["NTRK1", "NTRK2", "NTRK3"],
+      "MET": ["MET"],
+      "PDGFRA": ["PDGFRA"],
+      "H3K27M": ["H3-3A"]
+    }
+  },
+  "trials": {
+    "open_statuses": ["RECRUITING", "NOT_YET_RECRUITING"],
+    "verdicts": ["potential_match", "potential_match_at_recurrence", "unlikely_match", "unknown", "not_open"],
+    "verdict_map": {
+      "possibly_eligible": "potential_match",
+      "eligible": "potential_match",
+      "eligible_at_recurrence": "potential_match_at_recurrence",
+      "likely_ineligible": "unlikely_match",
+      "ineligible": "unlikely_match"
+    },
+    "eligibility_disclaimer": "Potential match only; eligibility is decided by the trial team.",
+    "ctri_min_delay_s": 3,
+    "ctri_max_delay_s": 5
+  },
+  "verifier": {
+    "quote_fuzzy_min": 0.9,
+    "title_fuzzy_min": 0.6
+  },
+  "synthesizer": {
+    "disclaimer": "Research support only. This summary lists published evidence and registry information for discussion with the patient's care team. It is not medical advice and does not recommend any treatment. Trial matches are potential matches only; eligibility is decided by each trial team."
+  },
+  "identifier_patterns": [
+    "\\b\\d{6,}\\b",
+    "[\\w.+-]+@[\\w-]+\\.[\\w.]+",
+    "\\b(?:mrn|uhid|dob|date of birth|aadhaar|passport)\\b",
+    "\\b\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4}\\b",
+    "\\b\\d{4}-\\d{2}-\\d{2}\\b",
+    "\\b(?:mr|mrs|ms|dr)\\.?\\s+[a-z]+",
+    "\\.pdf\\b",
+    "\\+?\\d[\\d\\s-]{8,}\\d"
+  ]
+}

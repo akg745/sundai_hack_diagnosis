@@ -1,0 +1,22 @@
+{
+  "_about": "Findings that a competent search should surface for the example profile (case-001: IDH-wildtype, TERTp-mutant, MGMT-methylated, EGFR non-amplified, after resection and proton therapy). An item counts as found if any verified (or partially supported) card matches one of its source ids, or all keywords in one keyword group appear in the card's claim, quote or title. Extend this list as the team learns; keep it independent of the agents' output to avoid grading your own homework.",
+  "items": [
+    {"id": "who2021_tert", "question": "Q3-other", "what": "WHO CNS5: IDH-wildtype + TERTp mutation = glioblastoma grade 4", "keywords": [["tert", "glioblastoma", "who"], ["tert", "grade 4"]]},
+    {"id": "checkmate548", "question": "Q2-immunotherapy", "what": "CheckMate 548: nivolumab + TMZ/RT, MGMT-methylated, no OS benefit", "source_ids": ["NCT02667587"], "keywords": [["checkmate 548"], ["nivolumab", "methylated"]]},
+    {"id": "checkmate498", "question": "Q2-immunotherapy", "what": "CheckMate 498: nivolumab + RT, MGMT-unmethylated, no OS benefit", "source_ids": ["NCT02617589"], "keywords": [["checkmate 498"], ["nivolumab", "unmethylated"]]},
+    {"id": "checkmate143", "question": "Q2-immunotherapy", "what": "CheckMate 143: nivolumab vs bevacizumab, recurrent, no OS benefit", "source_ids": ["NCT02017717"], "keywords": [["checkmate 143"], ["nivolumab", "bevacizumab", "recurrent"]]},
+    {"id": "zhao2019", "question": "Q2-immunotherapy", "what": "PTEN mutations with non-response, MAPK alterations with response to anti-PD-1", "keywords": [["pten", "pd-1"], ["mapk", "pd-1"]]},
+    {"id": "touat2020", "question": "Q2-immunotherapy", "what": "Hypermutated gliomas respond poorly to PD-1 blockade", "keywords": [["hypermut", "pd-1"], ["hypermut", "checkpoint"]]},
+    {"id": "dexamethasone_ici", "question": "Q2-immunotherapy", "what": "Dexamethasone limits checkpoint benefit in glioblastoma", "keywords": [["dexamethasone", "checkpoint"], ["dexamethasone", "pd-1"]]},
+    {"id": "ef14", "question": "Q3-other", "what": "EF-14: TTFields + maintenance TMZ improved OS in newly diagnosed GBM", "source_ids": ["NCT00916409"], "keywords": [["ef-14"], ["tumor treating fields", "temozolomide", "survival"]]},
+    {"id": "trident", "question": "Q3-other", "what": "TRIDENT: early TTFields no ITT OS benefit; post hoc MGMT-methylated signal", "source_ids": ["NCT04471844"], "keywords": [["trident"]]},
+    {"id": "cetec", "question": "Q3-other", "what": "CeTeG/NOA-09: TMZ + lomustine in MGMT-methylated GBM", "source_ids": ["NCT01149109"], "keywords": [["lomustine", "temozolomide", "methylated"], ["cetég"], ["ceteg"]]},
+    {"id": "lomustine_trial_open", "question": "Q4-trials", "what": "Recruiting phase 3 of TMZ/lomustine in MGMT-methylated IDH-wt GBM", "source_ids": ["NCT06419946"]},
+    {"id": "ef41_closed", "question": "Q4-trials", "what": "EF-41/KEYNOTE D58 closed to enrolment", "source_ids": ["NCT06556563"], "keywords": [["ef-41"], ["keynote d58"]]},
+    {"id": "egfr_cart_exclusion", "question": "Q2-immunotherapy", "what": "EGFR-directed CAR-T trials require EGFR amplification (she is non-amplified)", "keywords": [["car", "egfr", "amplif"]]},
+    {"id": "ngs_gap", "question": "Q1-targetable", "what": "Comprehensive NGS not yet done; untested actionable genes", "keywords": [["ngs"], ["next-generation sequencing"], ["comprehensive genomic"]]},
+    {"id": "idh_inhibitor_na", "question": "Q1-targetable", "what": "IDH inhibitors (vorasidenib) not applicable to IDH-wildtype", "keywords": [["vorasidenib"], ["idh inhibitor"]]},
+    {"id": "braf_targetable", "question": "Q1-targetable", "what": "BRAF V600E -> dabrafenib + trametinib (tumour-agnostic); her IHC negative, other BRAF changes untested", "keywords": [["braf", "dabrafenib"], ["braf", "trametinib"]]},
+    {"id": "pseudoprogression", "question": "Q3-other", "what": "Pseudoprogression after chemoradiation (RANO 2.0)", "keywords": [["pseudoprogression"]]}
+  ]
+}

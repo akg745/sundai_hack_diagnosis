@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "research_request.schema.json",
+  "title": "Research request",
+  "description": "What the treatment-board team (or a person) sends to the research team. The research lead turns it into runs/<run_id>/request.json.",
+  "type": "object",
+  "required": ["run_id", "profile_path", "questions"],
+  "properties": {
+    "run_id": { "type": "string", "description": "e.g. '2026-12-06-board-1'." },
+    "profile_path": { "type": "string", "description": "Path to a patient profile matching patient_profile.schema.json." },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "text"],
+        "properties": {
+          "id": { "type": "string", "description": "e.g. 'Q1-targetable'." },
+          "text": { "type": "string" },
+          "agents": { "type": "array", "items": { "type": "string" }, "description": "Optional: restrict to these agents." }
+        }
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "properties": {
+        "since_year": { "type": "integer", "description": "Ignore literature older than this unless it is a landmark trial." },
+        "max_rounds": { "type": "integer", "default": 2 },
+        "trial_countries": { "type": "array", "items": { "type": "string" }, "description": "Countries the family would consider travelling to, in priority order." }
+      }
+    }
+  }
+}

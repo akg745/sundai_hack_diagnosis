@@ -1,0 +1,118 @@
+{
+  "_about": "Starter rubric for immunotherapy biomarkers in glioblastoma. Citations are given as text only and are UNVERIFIED: the io-biomarker-scorer agent must find each source, confirm the direction, add the identifier and a verbatim quote, and save a verified copy to runs/<run_id>/io_rubric.verified.json. Rules are matched case-insensitively against the profile value; the first matching rule wins; a null value gives 'unknown'.",
+  "statuses": ["favourable", "unfavourable", "mixed", "context", "unknown"],
+  "markers": [
+    {
+      "id": "MGMT_checkmate548",
+      "label": "MGMT promoter methylated: nivolumab added to standard chemoradiation",
+      "profile_path": "markers.MGMTp.value",
+      "rules": [
+        {"contains_any": ["unmethylated"], "status": "context", "note": "CheckMate 498 (nivolumab + RT vs TMZ + RT, MGMT-unmethylated) did not improve overall survival."},
+        {"contains_any": ["methylated"], "status": "unfavourable", "note": "In CheckMate 548 (MGMT-methylated, newly diagnosed), adding nivolumab to TMZ + RT did not improve overall survival. This is randomized phase 3 evidence in her subgroup."}
+      ],
+      "citation": "Lim M, et al. Phase III trial of chemoradiotherapy with temozolomide plus nivolumab or placebo for newly diagnosed glioblastoma with methylated MGMT promoter (CheckMate 548). Neuro-Oncology 2022.",
+      "trial_id": "NCT02667587",
+      "evidence_level": "A",
+      "verified": false
+    },
+    {
+      "id": "TMB",
+      "label": "Tumour mutational burden",
+      "profile_path": "markers.TMB.value",
+      "rules": [
+        {"numeric_gte": 10, "status": "mixed", "note": "TMB-high (>=10 mut/Mb) carries a tumour-agnostic pembrolizumab approval, but hypermutated gliomas (often after temozolomide, with acquired MMR deficiency) responded poorly to PD-1 blockade in a large cohort."},
+        {"contains_any": ["high", "hypermutat"], "status": "mixed", "note": "As above."},
+        {"contains_any": ["low"], "status": "context", "note": "Typical for untreated glioblastoma; no tumour-agnostic indication."}
+      ],
+      "citation": "Touat M, et al. Mechanisms and therapeutic implications of hypermutation in gliomas. Nature 2020. | FDA approval of pembrolizumab for TMB-high solid tumours (2020).",
+      "evidence_level": "C",
+      "verified": false
+    },
+    {
+      "id": "MMR",
+      "label": "Mismatch repair deficiency / MSI",
+      "profile_path": "markers.MMR_MSI.value",
+      "rules": [
+        {"contains_any": ["germline", "constitutional", "lynch", "biallelic"], "status": "favourable", "note": "Responses to checkpoint inhibitors reported in gliomas from germline/biallelic MMR deficiency."},
+        {"contains_any": ["deficient", "dmmr", "msi-h", "msi high"], "status": "mixed", "note": "Tumour-agnostic approval for MSI-H/dMMR exists, but acquired (post-temozolomide) MMR deficiency in glioma responded poorly. Germline testing distinguishes the two."},
+        {"contains_any": ["proficient", "pmmr", "mss", "stable", "intact"], "status": "context", "note": "No MMR-based indication."}
+      ],
+      "citation": "Touat M, et al. Nature 2020. | Bouffet E, et al. Immune checkpoint inhibition for hypermutant glioblastoma multiforme resulting from germline biallelic mismatch repair deficiency. J Clin Oncol 2016.",
+      "evidence_level": "C",
+      "verified": false
+    },
+    {
+      "id": "PTEN",
+      "label": "PTEN alteration",
+      "profile_path": "markers.PTEN.value",
+      "rules": [
+        {"contains_any": ["wildtype", "wild-type", "no mutation", "intact", "retained", "not detected"], "status": "context", "note": "Absence of the PTEN-mutation pattern linked to non-response."},
+        {"contains_any": ["mutat", "loss", "deleted", "deletion"], "status": "unfavourable", "note": "PTEN mutations were enriched in glioblastomas that did not respond to anti-PD-1 therapy."}
+      ],
+      "citation": "Zhao J, et al. Immune and genomic correlates of response to anti-PD-1 immunotherapy in glioblastoma. Nature Medicine 2019.",
+      "evidence_level": "C",
+      "verified": false
+    },
+    {
+      "id": "MAPK",
+      "label": "MAPK pathway alteration (BRAF, PTPN11)",
+      "profile_path": "markers.BRAF_other.value",
+      "rules": [
+        {"contains_any": ["mutat", "fusion", "altered"], "status": "favourable", "note": "BRAF/PTPN11 alterations were enriched in anti-PD-1 responders. BRAF alterations may also be directly targetable."},
+        {"contains_any": ["wildtype", "negative", "not detected"], "status": "context", "note": "No MAPK alteration detected."}
+      ],
+      "_note": "Deliberately does not fall back to BRAF_V600E: a negative V600E stain does not rule out BRAF fusions or PTPN11 alterations, so this stays unknown until NGS.",
+      "citation": "Zhao J, et al. Nature Medicine 2019.",
+      "evidence_level": "C",
+      "verified": false
+    },
+    {
+      "id": "dexamethasone",
+      "label": "Baseline dexamethasone",
+      "profile_path": "clinical_status.dexamethasone_mg_per_day.value",
+      "rules": [
+        {"numeric_gte": 2.01, "status": "unfavourable", "note": "Baseline dexamethasone was associated with worse survival on checkpoint inhibitors in glioblastoma, and most trials exclude > 2 mg/day."},
+        {"numeric_gte": 0.01, "status": "mixed", "note": "Low-dose steroids: within most trial limits but still potentially immunosuppressive."},
+        {"numeric_gte": 0, "status": "favourable", "note": "Not on steroids."}
+      ],
+      "citation": "Iorgulescu JB, et al. Concurrent dexamethasone limits the clinical benefit of immune checkpoint blockade in glioblastoma. Clinical Cancer Research 2021.",
+      "evidence_level": "C",
+      "verified": false
+    },
+    {
+      "id": "setting_neoadjuvant",
+      "label": "Neoadjuvant (pre-surgery) PD-1 blockade at recurrence",
+      "profile_path": "clinical_status.setting",
+      "rules": [
+        {"contains_any": ["recurrent"], "status": "favourable", "note": "In a small randomized trial, pembrolizumab given before and after surgery for recurrent glioblastoma improved survival vs adjuvant-only. Relevant only if re-resection is planned."},
+        {"contains_any": ["newly_diagnosed"], "status": "context", "note": "Relevant only at recurrence if re-resection is planned."}
+      ],
+      "citation": "Cloughesy TF, et al. Neoadjuvant anti-PD-1 immunotherapy promotes a survival benefit with intratumoral and systemic immune responses in recurrent glioblastoma. Nature Medicine 2019.",
+      "evidence_level": "B",
+      "verified": false
+    },
+    {
+      "id": "EGFR_cart",
+      "label": "EGFR amplification: eligibility for EGFR-directed CAR-T trials",
+      "profile_path": "markers.EGFR_amp.value",
+      "rules": [
+        {"contains_any": ["not amplified", "no evidence of egfr amplification", "non-amplified"], "status": "unfavourable", "note": "Several EGFR-directed CAR-T trials (e.g. bivalent CART-EGFR-IL13Ra2) enrolled EGFR-amplified tumours only."},
+        {"contains_any": ["amplified"], "status": "favourable", "note": "Meets the EGFR-amplification requirement of some CAR-T trials."}
+      ],
+      "citation": "Bagley SJ, et al. Intracerebroventricular bivalent CAR T cells targeting EGFR and IL-13Ra2 in recurrent glioblastoma. Nature Medicine 2025 (and ASCO 2026 update).",
+      "evidence_level": "C",
+      "verified": false
+    },
+    {
+      "id": "TIL",
+      "label": "Tumour-infiltrating T cells on pathology",
+      "profile_path": "pathology_other",
+      "rules": [
+        {"contains_any": ["cd3"], "status": "context", "note": "T-cell infiltrate noted. Its predictive value for checkpoint response in glioblastoma is weak and here may reflect post-surgical inflammation."}
+      ],
+      "citation": "Search needed: tumour-infiltrating lymphocytes and response to immunotherapy in glioblastoma.",
+      "evidence_level": "D",
+      "verified": false
+    }
+  ]
+}

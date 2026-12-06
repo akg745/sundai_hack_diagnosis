@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "patient_profile.schema.json",
+  "title": "Patient profile (de-identified)",
+  "description": "Shared source of truth between teams. Record what each report says with its date and file; never merge into a conclusion here. Derived observations go in derived_flags so agents can tell a reported fact from an inference. No names, MRNs or dates of birth.",
+  "type": "object",
+  "required": ["profile_id", "demographics", "diagnosis", "markers", "treatments", "unknowns"],
+  "definitions": {
+    "fact": {
+      "type": "object",
+      "required": ["value"],
+      "properties": {
+        "value": {},
+        "method": { "type": "string" },
+        "source_file": { "type": "string" },
+        "report_date": { "type": "string" },
+        "status": { "enum": ["reported", "derived", "unknown"], "default": "reported" }
+      }
+    }
+  },
+  "properties": {
+    "profile_id": { "type": "string" },
+    "demographics": {
+      "type": "object",
+      "properties": {
+        "age": { "type": "integer" },
+        "sex": { "enum": ["female", "male", "other", "unknown"] },
+        "country": { "type": "string" },
+        "city": { "type": "string" }
+      }
+    },
+    "diagnosis": {
+      "type": "object",
+      "properties": {
+        "reported": { "type": "array", "items": { "$ref": "#/definitions/fact" }, "description": "Each diagnosis line as written in a report, oldest first." },
+        "location": { "type": "string" },
+        "derived_flags": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "markers": {
+      "type": "object",
+      "description": "Keyed by marker name, e.g. IDH, TERTp, MGMTp, EGFR_amp, BRAF_V600E, 1p19q, ATRX, p53, Ki67, TMB, MMR, PTEN, CDKN2A_B, EGFRvIII, H3K27M. Missing tests use status 'unknown' with value null.",
+      "additionalProperties": { "$ref": "#/definitions/fact" }
+    },
+    "pathology_other": { "type": "array", "items": { "$ref": "#/definitions/fact" } },
+    "treatments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type"],
+        "properties": {
+          "type": { "enum": ["biopsy", "resection", "radiotherapy", "chemotherapy", "device", "steroid", "anti_seizure", "trial", "other"] },
+          "detail": { "type": "string" },
+          "start": { "type": "string" },
+          "end": { "type": "string" },
+          "source_file": { "type": "string" },
+          "status": { "enum": ["reported", "unknown"] }
+        }
+      }
+    },
+    "clinical_status": {
+      "type": "object",
+      "properties": {
+        "setting": { "enum": ["newly_diagnosed_pre_crt", "newly_diagnosed_maintenance", "recurrent", "unknown"] },
+        "performance_status": { "$ref": "#/definitions/fact" },
+        "dexamethasone_mg_per_day": { "$ref": "#/definitions/fact" },
+        "extent_of_resection": { "$ref": "#/definitions/fact" },
+        "latest_mri": { "$ref": "#/definitions/fact" },
+        "medications": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "unknowns": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Facts that matter and are not yet extracted or not yet tested."
+    }
+  }
+}

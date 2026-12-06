@@ -1,0 +1,486 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "evidence_card.schema.json",
+  "title": "Evidence card",
+  "description": "One verifiable claim from one source, scored against the patient. This is the unit the research team hands to the treatment-board team. Files of cards are JSON Lines (one card per line).",
+  "type": "object",
+  "required": [
+    "id",
+    "question_id",
+    "claim",
+    "direction",
+    "source",
+    "produced_by"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique, e.g. 'lit-0007' or 'trial-NCT06419946'."
+    },
+    "question_id": {
+      "type": "string",
+      "description": "Which research question this answers (see research_request.questions[].id)."
+    },
+    "claim": {
+      "type": "string",
+      "description": "One sentence, plain language, no stronger than the source."
+    },
+    "direction": {
+      "enum": [
+        "supports",
+        "against",
+        "neutral",
+        "context"
+      ],
+      "description": "Relative to the question asked (e.g. 'supports' = evidence the option may help a patient like her)."
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "type",
+        "id"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "paper",
+            "preprint",
+            "conference_abstract",
+            "trial_registry",
+            "guideline",
+            "knowledge_base",
+            "dataset",
+            "drug_label",
+            "web"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "description": "PMID:..., DOI:..., NCT..., CTRI/..., OncoKB:GENE:ALT, CIViC:EID..., URL for web."
+        },
+        "title": {
+          "type": "string"
+        },
+        "venue": {
+          "type": "string"
+        },
+        "year": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "url": {
+          "type": "string"
+        }
+      }
+    },
+    "quote": {
+      "type": "string",
+      "description": "Verbatim sentence from the source that supports the claim. Required for verification."
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "design": {
+          "enum": [
+            "meta_analysis",
+            "rct",
+            "nonrandomized_trial",
+            "single_arm_trial",
+            "retrospective",
+            "case_report",
+            "preclinical",
+            "guideline",
+            "knowledge_base",
+            "registry_record",
+            "other"
+          ]
+        },
+        "phase": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "'1', '1/2', '2', '3', or null."
+        },
+        "n": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "post_hoc",
+              "subgroup",
+              "conference_only",
+              "preprint",
+              "retracted",
+              "superseded",
+              "historical_controls",
+              "small_n",
+              "preclinical",
+              "closed_to_enrollment"
+            ]
+          }
+        },
+        "level": {
+          "enum": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "G",
+            "K",
+            "R",
+            null
+          ],
+          "description": "Set by scoring/score.py grade. A=phase 3 RCT/meta-analysis of RCTs, B=randomized phase 2, C=single-arm/nonrandomized/retrospective, D=case report/preclinical, G=guideline, K=curated knowledge base, R=trial registry record (shows something is being tested, not that it works). Post-hoc/subgroup findings drop one level."
+        }
+      }
+    },
+    "population": {
+      "type": "object",
+      "description": "Who the evidence applies to. Use the same vocabulary as the patient profile.",
+      "properties": {
+        "diagnosis": {
+          "type": "string",
+          "description": "e.g. 'glioblastoma, IDH-wildtype'."
+        },
+        "idh": {
+          "enum": [
+            "wildtype",
+            "mutant",
+            "any",
+            "unknown"
+          ]
+        },
+        "mgmt": {
+          "enum": [
+            "methylated",
+            "unmethylated",
+            "any",
+            "unknown"
+          ]
+        },
+        "setting": {
+          "enum": [
+            "newly_diagnosed_pre_crt",
+            "newly_diagnosed_maintenance",
+            "recurrent",
+            "any",
+            "unknown"
+          ]
+        },
+        "required_markers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "e.g. ['EGFR amplification'], ['BRAF V600E']."
+        },
+        "excluded": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "e.g. ['dexamethasone > 2 mg/day']."
+        }
+      }
+    },
+    "patient_match": {
+      "type": "object",
+      "description": "Set by scoring/score.py match. Do not fill by hand.",
+      "properties": {
+        "score": {
+          "enum": [
+            "high",
+            "partial",
+            "low",
+            "unknown"
+          ]
+        },
+        "matches": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "mismatches": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "unknowns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "feasibility": {
+      "type": "object",
+      "properties": {
+        "cns_penetration": {
+          "enum": [
+            "good",
+            "limited",
+            "poor",
+            "unknown",
+            "not_applicable"
+          ]
+        },
+        "india_access": {
+          "enum": [
+            "approved",
+            "import_or_named_patient",
+            "trial_only",
+            "unavailable",
+            "unknown",
+            "not_applicable"
+          ]
+        },
+        "interaction_flags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "verified",
+            "partially_supported",
+            "unsupported",
+            "source_not_found",
+            "unchecked",
+            "not_applicable"
+          ]
+        },
+        "method": {
+          "enum": [
+            "auto_quote_match",
+            "manual_read",
+            "none"
+          ]
+        },
+        "note": {
+          "type": "string"
+        },
+        "checked_at": {
+          "type": "string"
+        },
+        "verified": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "True only if the source was re-fetched, the quote matches at >= 0.9, and the independent claim-judge says 'supports'. Null if the source was down or unchecked; never true by default."
+        },
+        "quote_match": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "judge": {
+          "enum": [
+            "supports",
+            "partial",
+            "does_not_support",
+            null
+          ]
+        }
+      }
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Guardrail tags include quote_missing, off_tumour_type, trial_evidence, pico_incomplete, no_kb_evidence."
+    },
+    "produced_by": {
+      "type": "string",
+      "description": "Agent name."
+    },
+    "pico": {
+      "type": "object",
+      "description": "Each field is {text, support_quote} or null. A null field caps the evidence grade (guardrail).",
+      "properties": {
+        "population": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "support_quote": {
+              "type": "string"
+            }
+          }
+        },
+        "intervention": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "support_quote": {
+              "type": "string"
+            }
+          }
+        },
+        "comparison": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "support_quote": {
+              "type": "string"
+            }
+          }
+        },
+        "outcome": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "support_quote": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "applicability_checks": {
+      "type": "object",
+      "description": "true / false / 'unknown' (if the paper doesn't say).",
+      "properties": {
+        "recurrent_only": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ]
+        },
+        "idh_mutant_included": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ]
+        },
+        "egfr_amplified_only": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ]
+        },
+        "post_hoc": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ]
+        },
+        "preclinical": {
+          "enum": [
+            true,
+            false,
+            "unknown"
+          ]
+        }
+      }
+    },
+    "gene": {
+      "type": "string",
+      "description": "variant-kb-agent: HGNC symbol; must be a profile gene."
+    },
+    "kb_level": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Copied exactly from OncoKB/CIViC output; null if it can't be traced."
+    },
+    "kb_cancer_type": {
+      "type": "string"
+    },
+    "trial_status": {
+      "type": "string",
+      "description": "Overall registry status, e.g. RECRUITING. Anything not RECRUITING / NOT_YET_RECRUITING is shown as trial_evidence, not an option."
+    },
+    "eligibility": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "enum": [
+            "potential_match",
+            "potential_match_at_recurrence",
+            "unlikely_match",
+            "unknown",
+            "not_open"
+          ]
+        },
+        "decisive": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "criterion": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "met",
+                  "not_met",
+                  "unknown"
+                ]
+              },
+              "profile_field": {
+                "type": "string",
+                "description": "Dotted path in the profile. Required for 'met'."
+              },
+              "evidence": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "nearest_site": {
+          "type": "object"
+        },
+        "disclaimer": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

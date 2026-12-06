@@ -1,0 +1,226 @@
+{
+  "profile_id": "case-001",
+  "_note": "SYNTHETIC example based on a common glioblastoma molecular pattern. Not a real patient: ages, places, dates and file names are placeholders.",
+  "demographics": {
+    "age": 60,
+    "sex": "female",
+    "country": "<country>",
+    "city": "<city>"
+  },
+  "diagnosis": {
+    "reported": [
+      {
+        "value": "Biopsy inconclusive with reactive changes; right sensory cortex lesion",
+        "source_file": "reports/pathology_report.pdf",
+        "report_date": "2026-01-01",
+        "status": "reported"
+      },
+      {
+        "value": "Diffuse high grade glioma, NOS, histological grade 3; parietal and sensory cortex",
+        "source_file": "reports/pathology_report.pdf",
+        "report_date": "2026-01-01",
+        "status": "reported"
+      }
+    ],
+    "location": "right parietal lobe / sensory cortex (supratentorial, cortical)",
+    "derived_flags": [
+      "IDH-wildtype diffuse astrocytic glioma with TERT promoter mutation meets WHO CNS5 (2021) molecular criteria for glioblastoma, IDH-wildtype, CNS WHO grade 4, even without necrosis/microvascular proliferation. The grade-3 report predates the TERT result. Confirm the integrated diagnosis with neuropathology.",
+      "First biopsy (Apr 2026) was non-diagnostic, likely sampling error."
+    ]
+  },
+  "markers": {
+    "IDH": {
+      "value": "wildtype",
+      "method": "IHC IDH1 R132H negative + Sanger IDH1 R132 / IDH2 R172 no mutation",
+      "source_file": "reports/molecular_report.pdf",
+      "report_date": "2026-01-15",
+      "status": "reported"
+    },
+    "TERTp": {
+      "value": "mutant (C228T)",
+      "method": "Sanger, C228/C250 hotspots",
+      "source_file": "reports/molecular_report.pdf",
+      "report_date": "2026-01-15",
+      "status": "reported"
+    },
+    "MGMTp": {
+      "value": "methylated (40%; cutoff >30%)",
+      "method": "MSRE + qPCR",
+      "source_file": "reports/molecular_report.pdf",
+      "report_date": "2026-01-15",
+      "status": "reported"
+    },
+    "EGFR_amp": {
+      "value": "not amplified",
+      "method": "FISH EGFR/CEP7",
+      "source_file": "reports/molecular_report.pdf",
+      "report_date": "2026-01-15",
+      "status": "reported"
+    },
+    "1p19q": {
+      "value": "non-codeleted (1p 0.88, 19q 0.89)",
+      "method": "FISH",
+      "source_file": "reports/molecular_report.pdf",
+      "report_date": "2026-01-15",
+      "status": "reported"
+    },
+    "BRAF_V600E": {
+      "value": "negative",
+      "method": "IHC only (does not detect fusions or non-V600E variants)",
+      "source_file": "reports/molecular_report.pdf",
+      "report_date": "2026-01-15",
+      "status": "reported"
+    },
+    "ATRX": {
+      "value": "retained",
+      "method": "IHC",
+      "source_file": "reports/molecular_report.pdf",
+      "report_date": "2026-01-15",
+      "status": "reported"
+    },
+    "p53": {
+      "value": "negative",
+      "method": "IHC",
+      "source_file": "reports/molecular_report.pdf",
+      "report_date": "2026-01-15",
+      "status": "reported"
+    },
+    "Ki67": {
+      "value": "8% in cellular areas",
+      "method": "IHC",
+      "source_file": "reports/molecular_report.pdf",
+      "report_date": "2026-01-15",
+      "status": "reported"
+    },
+    "TMB": {
+      "value": null,
+      "status": "unknown"
+    },
+    "MMR_MSI": {
+      "value": null,
+      "status": "unknown"
+    },
+    "PTEN": {
+      "value": null,
+      "status": "unknown"
+    },
+    "CDKN2A_B": {
+      "value": null,
+      "status": "unknown"
+    },
+    "EGFRvIII": {
+      "value": null,
+      "status": "unknown"
+    },
+    "NF1": {
+      "value": null,
+      "status": "unknown"
+    },
+    "BRAF_other": {
+      "value": null,
+      "status": "unknown"
+    },
+    "FGFR": {
+      "value": null,
+      "status": "unknown"
+    },
+    "NTRK": {
+      "value": null,
+      "status": "unknown"
+    },
+    "MET": {
+      "value": null,
+      "status": "unknown"
+    },
+    "PDGFRA": {
+      "value": null,
+      "status": "unknown"
+    },
+    "H3K27M": {
+      "value": null,
+      "status": "unknown"
+    },
+    "chr7_gain_chr10_loss": {
+      "value": null,
+      "status": "unknown",
+      "method": "EGFR FISH report states CEP7 counting but no explicit chromosome 7 gain result"
+    }
+  },
+  "pathology_other": [
+    {
+      "value": "No microvascular proliferation or necrosis",
+      "source_file": "reports/pathology_report.pdf",
+      "report_date": "2026-01-01",
+      "status": "reported"
+    },
+    {
+      "value": "Lymphohistiocytic infiltrates, CD3-predominant T cells; possibly related to prior surgical site",
+      "source_file": "reports/pathology_report.pdf",
+      "report_date": "2026-01-01",
+      "status": "reported"
+    },
+    {
+      "value": "GFAP, vimentin diffusely positive; OLIG2 variable",
+      "source_file": "reports/pathology_report.pdf",
+      "report_date": "2026-01-01",
+      "status": "reported"
+    }
+  ],
+  "treatments": [
+    {
+      "type": "biopsy",
+      "detail": "stereotactic biopsy, non-diagnostic",
+      "source_file": "reports/treatment_summary.pdf",
+      "status": "reported"
+    },
+    {
+      "type": "resection",
+      "detail": "craniotomy; samples from sensory cortex, cyst wall, contrast-enhancing lesion, superior parietal lobule",
+      "source_file": "reports/treatment_summary.pdf",
+      "status": "reported"
+    },
+    {
+      "type": "radiotherapy",
+      "detail": "proton therapy; dose, fractions and dates not yet extracted",
+      "source_file": "reports/treatment_summary.pdf",
+      "status": "unknown"
+    },
+    {
+      "type": "chemotherapy",
+      "detail": "concurrent / adjuvant temozolomide not yet confirmed",
+      "status": "unknown"
+    }
+  ],
+  "clinical_status": {
+    "setting": "newly_diagnosed_maintenance",
+    "performance_status": {
+      "value": null,
+      "status": "unknown"
+    },
+    "dexamethasone_mg_per_day": {
+      "value": null,
+      "status": "unknown"
+    },
+    "extent_of_resection": {
+      "value": null,
+      "status": "unknown"
+    },
+    "latest_mri": {
+      "value": null,
+      "status": "unknown"
+    },
+    "medications": []
+  },
+  "unknowns": [
+    "Integrated WHO 2021 diagnosis after TERT result",
+    "Proton therapy dose/fractions/dates",
+    "Whether concurrent temozolomide was given; adjuvant TMZ plan",
+    "Current dexamethasone dose",
+    "Anti-seizure medication (enzyme-inducing or not)",
+    "Performance status (KPS/ECOG)",
+    "Extent of resection from post-op MRI",
+    "Comprehensive NGS (TMB, MMR, PTEN, CDKN2A/B, NF1, BRAF fusions, FGFR, NTRK, MET, PDGFRA)",
+    "EGFRvIII / IL13Ra2 / B7-H3 expression (CAR-T trial targets)",
+    "Germline status if MMR/POLE alterations found"
+  ]
+}
